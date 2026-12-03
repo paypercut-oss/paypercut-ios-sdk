@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Gebruik een nieuwe creditcard/betaalkaart";
+"ppc.payWithCard" = "Card payment";
+"ppc.cardholderName" = "Kaarthouder naam";
+"ppc.billingHeader" = "Factuuradres";
+"ppc.billingCountry" = "Land";
+"ppc.billingLine1" = "Adresregel 1";
+"ppc.billingLine2" = "Adresregel 2 (optioneel)";
+"ppc.billingCity" = "Plaats";
+"ppc.billingPostalCode" = "Postcode";
+"ppc.billingFieldRequired" = "Verplicht";
+"ppc.billingIncomplete" = "Vul je factuuradres aan";
+"ppc.pay" = "Betaal";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "E-mail";
+"ppc.saveCard" = "Kaart opslaan";
+"ppc.saveMyInfo" = "Sla mijn informatie op voor een snellere afrekenervaring.";
+"ppc.orPayWith" = "of";
+"ppc.blikCode" = "BLIK code";
+"ppc.footerPrivacy" = "Privacybeleid";
+"ppc.error.authenticationFailed" = "Your bank could not verify this card. Please try again or use another card.";
+"ppc.error.threeds" = "Bank verification is temporarily unavailable. Please try again or use another payment method.";
+"ppc.error.paymentUnavailable" = "Payment details are temporarily unavailable. Please try again in a moment.";
+"ppc.book" = "Boek";
+"ppc.donate" = "Doneren";
+"ppc.subscribe" = "Abonneren";
+"ppc.error.cardNumberInvalid" = "Kaartnummer is ongeldig.";
+"ppc.error.cardExpiryInvalid" = "Ongeldige datum";
+"ppc.error.cardCvcInvalid" = "Ongeldige CVV";

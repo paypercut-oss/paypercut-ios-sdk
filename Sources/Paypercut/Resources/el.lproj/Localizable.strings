@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Χρησιμοποιήστε μια νέα πιστωτική/χρεωστική κάρτα.";
+"ppc.payWithCard" = "Πληρωμή με κάρτα";
+"ppc.cardholderName" = "Όνομα κατόχου κάρτας";
+"ppc.billingHeader" = "Διεύθυνση χρέωσης";
+"ppc.billingCountry" = "Χώρα";
+"ppc.billingLine1" = "Διεύθυνση, γραμμή 1";
+"ppc.billingLine2" = "Διεύθυνση, γραμμή 2 (προαιρετικό)";
+"ppc.billingCity" = "Πόλη";
+"ppc.billingPostalCode" = "Ταχυδρομικός κώδικας";
+"ppc.billingFieldRequired" = "Υποχρεωτικό";
+"ppc.billingIncomplete" = "Συμπλήρωσε τη διεύθυνση χρέωσης";
+"ppc.pay" = "Πληρωμή";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "Email";
+"ppc.saveCard" = "Αποθήκευση κάρτας";
+"ppc.saveMyInfo" = "Αποθήκευσε τις πληροφορίες μου για ταχύτερη αγορά.";
+"ppc.orPayWith" = "ή πληρώστε με";
+"ppc.blikCode" = "Κωδικός BLIK";
+"ppc.footerPrivacy" = "Πολιτική Απορρήτου";
+"ppc.error.authenticationFailed" = "Η τράπεζά σας δεν μπόρεσε να επαληθεύσει αυτήν την κάρτα. Δοκιμάστε ξανά ή χρησιμοποιήστε άλλη κάρτα.";
+"ppc.error.threeds" = "Η επαλήθευση τραπεζικού λογαριασμού δεν είναι προσωρινά διαθέσιμη. Δοκιμάστε ξανά ή χρησιμοποιήστε άλλη μέθοδο πληρωμής.";
+"ppc.error.paymentUnavailable" = "Τα στοιχεία πληρωμής δεν είναι διαθέσιμα προσωρινά. Δοκιμάστε ξανά σε λίγο.";
+"ppc.book" = "Κράτηση";
+"ppc.donate" = "Κάντε δωρεά";
+"ppc.subscribe" = "Εγγραφή";
+"ppc.error.cardNumberInvalid" = "Ο αριθμός κάρτας είναι μη έγκυρος.";
+"ppc.error.cardExpiryInvalid" = "Μη έγκυρη ημερομηνία";
+"ppc.error.cardCvcInvalid" = "Μη έγκυρος CVV";

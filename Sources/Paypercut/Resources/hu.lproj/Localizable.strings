@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Használj egy új kártyát.";
+"ppc.payWithCard" = "Bankkártya";
+"ppc.cardholderName" = "Kártyabirtokos neve";
+"ppc.billingHeader" = "Számlázási cím";
+"ppc.billingCountry" = "Ország";
+"ppc.billingLine1" = "Cím 1. sor";
+"ppc.billingLine2" = "Cím 2. sor (nem kötelező)";
+"ppc.billingCity" = "Város";
+"ppc.billingPostalCode" = "Irányítószám";
+"ppc.billingFieldRequired" = "Kötelező";
+"ppc.billingIncomplete" = "Adja meg a teljes számlázási címet";
+"ppc.pay" = "Fizetés";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "Email";
+"ppc.saveCard" = "Kártya mentése";
+"ppc.saveMyInfo" = "Mentse el az adataimat a gyorsabb vásárláshoz.";
+"ppc.orPayWith" = "vagy";
+"ppc.blikCode" = "BLIK-kód";
+"ppc.footerPrivacy" = "Adatkezelési tájékoztató";
+"ppc.error.authenticationFailed" = "A bank nem tudta hitelesíteni ezt a kártyát. Kérlek, próbáld újra, vagy használj másik kártyát.";
+"ppc.error.threeds" = "A banki hitelesítés jelenleg nem érhető el. Próbáld újra később, vagy válassz másik fizetési módot.";
+"ppc.error.paymentUnavailable" = "A fizetési adatok jelenleg nem érhetők el. Kérlek, próbáld újra megint.";
+"ppc.book" = "Foglalás";
+"ppc.donate" = "Adományozás";
+"ppc.subscribe" = "Előfizetés";
+"ppc.error.cardNumberInvalid" = "A kártyaszám érvénytelen.";
+"ppc.error.cardExpiryInvalid" = "Érvénytelen dátum";
+"ppc.error.cardCvcInvalid" = "Érvénytelen CVV";

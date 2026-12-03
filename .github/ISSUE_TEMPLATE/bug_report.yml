@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a problem with the Paypercut iOS SDK.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not post API keys, card numbers, customer data or full payment payloads.** This issue is public. Redact anything you are unsure about.
+  - type: input
+    id: sdk-version
+    attributes:
+      label: SDK version
+      placeholder: "2.0.3"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: iOS version and device
+      placeholder: "iOS 18.1, iPhone 15"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error codes
+      description: The error `code` from the sheet, and redacted logs.
+      render: text

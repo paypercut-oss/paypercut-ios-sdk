@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Verwenden Sie eine neue Kredit-/Debitkarte";
+"ppc.payWithCard" = "Card payment";
+"ppc.cardholderName" = "Karteninhabername";
+"ppc.billingHeader" = "Rechnungsadresse";
+"ppc.billingCountry" = "Land";
+"ppc.billingLine1" = "Adresszeile 1";
+"ppc.billingLine2" = "Adresszeile 2 (optional)";
+"ppc.billingCity" = "Stadt";
+"ppc.billingPostalCode" = "Postleitzahl";
+"ppc.billingFieldRequired" = "Erforderlich";
+"ppc.billingIncomplete" = "Vervollständigen Sie Ihre Rechnungsadresse";
+"ppc.pay" = "Zahlen";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "E-Mail";
+"ppc.saveCard" = "Karte speichern";
+"ppc.saveMyInfo" = "Speichern Sie meine Informationen für einen schnelleren Checkout.";
+"ppc.orPayWith" = "oder";
+"ppc.blikCode" = "BLIK code";
+"ppc.footerPrivacy" = "Datenschutzerklärung";
+"ppc.error.authenticationFailed" = "Your bank could not verify this card. Please try again or use another card.";
+"ppc.error.threeds" = "Bank verification is temporarily unavailable. Please try again or use another payment method.";
+"ppc.error.paymentUnavailable" = "Payment details are temporarily unavailable. Please try again in a moment.";
+"ppc.book" = "Buch";
+"ppc.donate" = "Spenden";
+"ppc.subscribe" = "Abonnieren";
+"ppc.error.cardNumberInvalid" = "Kartennummer ist ungültig.";
+"ppc.error.cardExpiryInvalid" = "Ungültiges Datum";
+"ppc.error.cardCvcInvalid" = "Ungültige CVV";

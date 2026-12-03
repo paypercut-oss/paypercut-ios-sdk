@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build & test
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build & test (macOS core)
+        run: swift test
+
+      - name: Build for iOS
+        run: >-
+          xcodebuild build
+          -scheme Paypercut
+          -destination 'generic/platform=iOS Simulator'
+          -skipPackagePluginValidation

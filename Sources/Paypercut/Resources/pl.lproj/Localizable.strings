@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Użyj nowej karty kredytowej/debetowej";
+"ppc.payWithCard" = "Płatność kartą";
+"ppc.cardholderName" = "Imię i nazwisko posiadacza karty";
+"ppc.billingHeader" = "Adres rozliczeniowy";
+"ppc.billingCountry" = "Kraj";
+"ppc.billingLine1" = "Adres, wiersz 1";
+"ppc.billingLine2" = "Adres, wiersz 2 (opcjonalnie)";
+"ppc.billingCity" = "Miasto";
+"ppc.billingPostalCode" = "Kod pocztowy";
+"ppc.billingFieldRequired" = "Wymagane";
+"ppc.billingIncomplete" = "Uzupełnij adres rozliczeniowy";
+"ppc.pay" = "Zapłać";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "Email";
+"ppc.saveCard" = "Zapisz kartę";
+"ppc.saveMyInfo" = "Zapisz moje informacje, aby przyspieszyć proces zakupu.";
+"ppc.orPayWith" = "lub zapłać za pomocą";
+"ppc.blikCode" = "Kod BLIK";
+"ppc.footerPrivacy" = "Polityka Prywatności";
+"ppc.error.authenticationFailed" = "Twój bank nie zdołał zweryfikować tej karty. Spróbuj ponownie lub użyj innej karty.";
+"ppc.error.threeds" = "Usługa weryfikacji bankowej jest chwilowo niedostępna. Spróbuj ponownie lub skorzystaj z innej metody płatności.";
+"ppc.error.paymentUnavailable" = "Dane dotyczące płatności są chwilowo niedostępne. Proszę spróbować ponownie za chwilę.";
+"ppc.book" = "Zarezerwuj";
+"ppc.donate" = "Wesprzyj";
+"ppc.subscribe" = "Subskrypcja";
+"ppc.error.cardNumberInvalid" = "Numer karty jest nieprawidłowy.";
+"ppc.error.cardExpiryInvalid" = "Nieprawidłowa data";
+"ppc.error.cardCvcInvalid" = "Nieprawidłowy CVV";

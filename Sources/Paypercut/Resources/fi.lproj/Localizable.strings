@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Käytä uutta luotto- tai maksukorttia";
+"ppc.payWithCard" = "Card payment";
+"ppc.cardholderName" = "Kortinhaltijan nimi";
+"ppc.billingHeader" = "Laskutusosoite";
+"ppc.billingCountry" = "Maa";
+"ppc.billingLine1" = "Osoiterivi 1";
+"ppc.billingLine2" = "Osoiterivi 2 (valinnainen)";
+"ppc.billingCity" = "Kaupunki";
+"ppc.billingPostalCode" = "Postinumero";
+"ppc.billingFieldRequired" = "Pakollinen";
+"ppc.billingIncomplete" = "Täydennä laskutusosoite";
+"ppc.pay" = "Maksaa";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "Sähköposti";
+"ppc.saveCard" = "Tallenna kortti";
+"ppc.saveMyInfo" = "Tallenna tietoni nopeampaa kassaa varten.";
+"ppc.orPayWith" = "tai";
+"ppc.blikCode" = "BLIK code";
+"ppc.footerPrivacy" = "Tietosuojakäytäntö";
+"ppc.error.authenticationFailed" = "Your bank could not verify this card. Please try again or use another card.";
+"ppc.error.threeds" = "Bank verification is temporarily unavailable. Please try again or use another payment method.";
+"ppc.error.paymentUnavailable" = "Payment details are temporarily unavailable. Please try again in a moment.";
+"ppc.book" = "Varaa";
+"ppc.donate" = "Lahjoita";
+"ppc.subscribe" = "Tilaa";
+"ppc.error.cardNumberInvalid" = "Kortin numero on virheellinen.";
+"ppc.error.cardExpiryInvalid" = "Virheellinen päivämäärä";
+"ppc.error.cardCvcInvalid" = "Virheellinen CVV";

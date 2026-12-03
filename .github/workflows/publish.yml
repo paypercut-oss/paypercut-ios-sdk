@@ -1,0 +1,22 @@
+name: Publish SDK
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  validate:
+    name: Validate release
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build & test
+        run: swift test
+
+      - name: Build for iOS
+        run: >-
+          xcodebuild build
+          -scheme Paypercut
+          -destination 'generic/platform=iOS Simulator'
+          -skipPackagePluginValidation

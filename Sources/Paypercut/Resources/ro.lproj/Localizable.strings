@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Utilizați un card de credit/debit nou";
+"ppc.payWithCard" = "Card payment";
+"ppc.cardholderName" = "Numele titularului cardului";
+"ppc.billingHeader" = "Adresă de facturare";
+"ppc.billingCountry" = "Țară";
+"ppc.billingLine1" = "Adresă rând 1";
+"ppc.billingLine2" = "Adresă rând 2 (opțional)";
+"ppc.billingCity" = "Oraș";
+"ppc.billingPostalCode" = "Cod poștal";
+"ppc.billingFieldRequired" = "Obligatoriu";
+"ppc.billingIncomplete" = "Completați adresa de facturare";
+"ppc.pay" = "Plătește";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "Email";
+"ppc.saveCard" = "Salvează cardul";
+"ppc.saveMyInfo" = "Salvați datele pentru a finaliza mai rapid comenzile viitoare.";
+"ppc.orPayWith" = "Sau plătește cu";
+"ppc.blikCode" = "cod BLIK";
+"ppc.footerPrivacy" = "Politica de confidențialitate";
+"ppc.error.authenticationFailed" = "Cardul nu a putut fi verificat de banca emitentă. Te rugăm să încerci din nou sau să folosești un alt card.";
+"ppc.error.threeds" = "Serviciul de verificare prin bancă este momentan indisponibil. Te rugăm să încerci din nou sau să folosești o altă metodă de plată.";
+"ppc.error.paymentUnavailable" = "Detaliile plății sunt momentan indisponibile. Te rugăm să încerci din nou peste câteva momente.";
+"ppc.book" = "Rezervă";
+"ppc.donate" = "Donează";
+"ppc.subscribe" = "Abonați-vă";
+"ppc.error.cardNumberInvalid" = "Numărul cardului este invalid.";
+"ppc.error.cardExpiryInvalid" = "Dată invalidă";
+"ppc.error.cardCvcInvalid" = "CVV invalid";

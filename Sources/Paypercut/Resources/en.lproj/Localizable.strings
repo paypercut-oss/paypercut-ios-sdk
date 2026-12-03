@@ -1,0 +1,38 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Use a new credit/debit card";
+"ppc.payWithCard" = "Card payment";
+"ppc.cardholderName" = "Cardholder name";
+"ppc.billingHeader" = "Billing address";
+"ppc.billingCountry" = "Country";
+"ppc.billingLine1" = "Address line 1";
+"ppc.billingLine2" = "Address line 2 (optional)";
+"ppc.billingCity" = "City";
+"ppc.billingPostalCode" = "Postal code";
+"ppc.billingFieldRequired" = "Required";
+"ppc.billingIncomplete" = "Complete your billing address";
+"ppc.pay" = "Pay";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "Email";
+"ppc.saveCard" = "Save card";
+"ppc.saveMyInfo" = "Save my information for faster checkout";
+"ppc.orPayWith" = "or pay with";
+"ppc.blikCode" = "BLIK code";
+"ppc.footerPrivacy" = "Privacy Policy";
+"ppc.footerPoweredBy" = "Payment secured and powered by";
+"ppc.cardExpires" = "Expires %@/%@";
+"ppc.error.authenticationFailed" = "Your bank could not verify this card. Please try again or use another card.";
+"ppc.error.threeds" = "Bank verification is temporarily unavailable. Please try again or use another payment method.";
+"ppc.error.paymentUnavailable" = "Payment details are temporarily unavailable. Please try again in a moment.";
+"ppc.error.generic" = "Something went wrong. Please try again.";
+"ppc.error.cardDeclined" = "Your card was declined. Please try again.";
+"ppc.error.sessionExpired" = "Payment session expired. Please try again.";
+"ppc.error.walletUnavailable" = "Wallet not available. Please use another payment method.";
+"ppc.book" = "Book";
+"ppc.donate" = "Donate";
+"ppc.subscribe" = "Subscribe";
+"ppc.error.cardNumberInvalid" = "Your card number is invalid.";
+"ppc.error.cardExpiryInvalid" = "Your card's expiration date is invalid.";
+"ppc.error.cardCvcInvalid" = "Your card's security code is invalid.";

@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Utilizar una nueva tarjeta de crédito o débito";
+"ppc.payWithCard" = "Pago con tarjeta";
+"ppc.cardholderName" = "Nombre del titular";
+"ppc.billingHeader" = "Dirección de facturación";
+"ppc.billingCountry" = "País";
+"ppc.billingLine1" = "Línea de dirección 1";
+"ppc.billingLine2" = "Línea de dirección 2 (opcional)";
+"ppc.billingCity" = "Ciudad";
+"ppc.billingPostalCode" = "Código postal";
+"ppc.billingFieldRequired" = "Obligatorio";
+"ppc.billingIncomplete" = "Completa la dirección de facturación";
+"ppc.pay" = "Pagar";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "Correo electrónico";
+"ppc.saveCard" = "Guardar tarjeta";
+"ppc.saveMyInfo" = "Guardar mi información para agilizar el pago";
+"ppc.orPayWith" = "o";
+"ppc.blikCode" = "Código BLIK";
+"ppc.footerPrivacy" = "Política de Privacidad";
+"ppc.error.authenticationFailed" = "Su banco no ha podido verificar esta tarjeta. Inténtelo de nuevo o utilice otra tarjeta.";
+"ppc.error.threeds" = "La verificación bancaria no está disponible temporalmente. Inténtelo de nuevo o utilice otro método de pago.";
+"ppc.error.paymentUnavailable" = "Los detalles del pago no están disponibles temporalmente. Inténtelo de nuevo en unos momentos.";
+"ppc.book" = "Reservar";
+"ppc.donate" = "Donar";
+"ppc.subscribe" = "Suscribirse";
+"ppc.error.cardNumberInvalid" = "El número de tarjeta no es válido";
+"ppc.error.cardExpiryInvalid" = "Fecha no válida";
+"ppc.error.cardCvcInvalid" = "CVV no válido";

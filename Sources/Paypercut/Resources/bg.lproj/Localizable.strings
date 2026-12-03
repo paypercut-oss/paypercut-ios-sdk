@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Използвайте нова кредитна/дебитна карта";
+"ppc.payWithCard" = "Плащане с карта";
+"ppc.cardholderName" = "Име на картодържателя";
+"ppc.billingHeader" = "Адрес за фактуриране";
+"ppc.billingCountry" = "Държава";
+"ppc.billingLine1" = "Адрес, ред 1";
+"ppc.billingLine2" = "Адрес, ред 2 (по избор)";
+"ppc.billingCity" = "Град";
+"ppc.billingPostalCode" = "Пощенски код";
+"ppc.billingFieldRequired" = "Задължително";
+"ppc.billingIncomplete" = "Попълнете адреса за фактуриране";
+"ppc.pay" = "Плати";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "Имейл";
+"ppc.saveCard" = "Запази карта";
+"ppc.saveMyInfo" = "Запазете информацията за по-бързо финализиране на покупката.";
+"ppc.orPayWith" = "или плати със";
+"ppc.blikCode" = "BLIK код";
+"ppc.footerPrivacy" = "Политика за Поверителност";
+"ppc.error.authenticationFailed" = "Вашата банка не можа да потвърди тази карта. Моля, опитайте отново или използвайте друга карта.";
+"ppc.error.threeds" = "Проверката на банката е временно недостъпна. Моля, опитайте отново или използвайте друг метод за плащане.";
+"ppc.error.paymentUnavailable" = "Данните за плащането временно не са налични. Моля, опитайте отново след малко.";
+"ppc.book" = "Резервирай";
+"ppc.donate" = "Дари";
+"ppc.subscribe" = "Абониране";
+"ppc.error.cardNumberInvalid" = "Номерът на картата е невалиден.";
+"ppc.error.cardExpiryInvalid" = "Невалидна дата";
+"ppc.error.cardCvcInvalid" = "Невалиден CVV";

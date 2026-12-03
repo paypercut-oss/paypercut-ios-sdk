@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Brug et nyt kredit-/betalingskort.";
+"ppc.payWithCard" = "Card payment";
+"ppc.cardholderName" = "Kortholders navn";
+"ppc.billingHeader" = "Faktureringsadresse";
+"ppc.billingCountry" = "Land";
+"ppc.billingLine1" = "Adresselinje 1";
+"ppc.billingLine2" = "Adresselinje 2 (valgfrit)";
+"ppc.billingCity" = "By";
+"ppc.billingPostalCode" = "Postnummer";
+"ppc.billingFieldRequired" = "Påkrævet";
+"ppc.billingIncomplete" = "Udfyld faktureringsadressen";
+"ppc.pay" = "Betal";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "E-mail";
+"ppc.saveCard" = "Gem kort";
+"ppc.saveMyInfo" = "Gem mine oplysninger for hurtigere betaling.";
+"ppc.orPayWith" = "eller";
+"ppc.blikCode" = "BLIK code";
+"ppc.footerPrivacy" = "Privatlivspolitik";
+"ppc.error.authenticationFailed" = "Your bank could not verify this card. Please try again or use another card.";
+"ppc.error.threeds" = "Bank verification is temporarily unavailable. Please try again or use another payment method.";
+"ppc.error.paymentUnavailable" = "Payment details are temporarily unavailable. Please try again in a moment.";
+"ppc.book" = "Book";
+"ppc.donate" = "Donate";
+"ppc.subscribe" = "Subscribe";
+"ppc.error.cardNumberInvalid" = "Kortnummeret er ugyldigt.";
+"ppc.error.cardExpiryInvalid" = "Ugyldig dato";
+"ppc.error.cardCvcInvalid" = "Ugyldig CVV";

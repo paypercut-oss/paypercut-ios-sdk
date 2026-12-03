@@ -1,0 +1,98 @@
+import XCTest
+@testable import Paypercut
+
+private struct StubEngineError: Error, CustomStringConvertible {
+    let description: String
+}
+
+private struct FailingThreeDSProvider: ThreeDSProvider {
+    let error: Error
+    func authenticate(tokenId: String?, tokenIntentId: String?, cardBrand: String?, btPublicKey: String, livemode: Bool, cardholderName: String?, cardholderEmail: String?, threeDSSessionId: String?, requestChallenge: Bool) async throws -> ThreeDSAuthentication {
+        throw error
+    }
+}
+
+final class ThreeDSSessionStartFailureDetailTests: XCTestCase {
+
+    func testDetailKeepsTheEngineError() {
+        let failure = ThreeDSSessionStartFailure(underlying: StubEngineError(description: #"invalidInput("Unsupported message version: 2.1.0")"#))
+        XCTAssertEqual(failure.detail, #"invalidInput("Unsupported message version: 2.1.0")"#)
+    }
+
+    func testDetailIsBounded() {
+        let failure = ThreeDSSessionStartFailure(underlying: StubEngineError(description: String(repeating: "x", count: 500)))
+        XCTAssertEqual(failure.detail.count, ThreeDSSessionStartFailure.maxDetailLength)
+    }
+}
+
+@MainActor
+final class ThreeDSSessionStartFailureFlowTests: XCTestCase {
+    private var captured: [URLRequest] = []
+    private var errors: [(code: String?, message: String)] = []
+
+    override func tearDown() {
+        StubURLProtocol.handler = nil
+        captured = []
+        errors = []
+        super.tearDown()
+    }
+
+    private func payWithCard(engineError: String) async -> PaymentSheetViewModel {
+        let config = PaypercutConfig(publishableKey: "pk_test_1", amount: 4200, currency: "EUR", environment: .customHosts)
+        let checkout = StubURLProtocol.makeCheckout(config: config) { [unowned self] request in
+            captured.append(request)
+            switch request.url?.path ?? "" {
+            case "/v1/elements/sessions": return (200, TestJSON.elements)
+            case "/v1/three_d_secure_sessions": return (200, Data(#"{"id":"tds_1"}"#.utf8))
+            case "/v1/payment_methods": return (201, TestJSON.paymentMethod(id: "pm_1"))
+            default: return (200, TestJSON.confirmationSession)
+            }
+        }
+        let failure = ThreeDSSessionStartFailure(underlying: StubEngineError(description: engineError))
+        let vm = PaymentSheetViewModel(
+            checkout: checkout,
+            cardTokenizer: FakeCardTokenizer(),
+            walletTokenizer: FakeWalletTokenizer(),
+            threeDSProvider: FailingThreeDSProvider(error: failure),
+            onEvent: { [unowned self] event in
+                if case let .error(code, message) = event { errors.append((code, message)) }
+            },
+            onResult: { _ in }
+        )
+        await vm.load()
+        await vm.payWithCard(email: "buyer@example.com")
+        return vm
+    }
+
+    private func failedEventData() throws -> [String: Any] {
+        let request = try XCTUnwrap(captured.first { $0.url?.path == "/v1/three_d_secure_sessions/tds_1/events" })
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(request.httpBodyData)) as? [String: Any])
+        XCTAssertEqual(json["type"] as? String, "three_d_secure_session.failed")
+        XCTAssertEqual(json["key"] as? String, "pk_test_1")
+        return try XCTUnwrap(json["data"] as? [String: Any])
+    }
+
+    func testUnsupportedVersionIsReportedAndStopsThePayment() async throws {
+        let vm = await payWithCard(engineError: #"invalidInput("Unsupported message version: 2.1.0")"#)
+
+        let data = try failedEventData()
+        XCTAssertEqual(data["reason"] as? String, "elements_three_ds_provider_session_failed")
+        XCTAssertEqual(data["provider_error_code"] as? String, #"invalidInput("Unsupported message version: 2.1.0")"#)
+        XCTAssertNotNil(data["message"] as? String)
+
+        let expected = Localization.string("ppc.error.threeds", locale: nil)
+        XCTAssertEqual(vm.inlineError, expected)
+        XCTAssertEqual(errors.last?.code, "threeds_unavailable")
+        XCTAssertEqual(errors.last?.message, expected)
+        XCTAssertFalse(captured.contains { $0.url?.path == "/v1/payment_methods" }, "no payment method without 3-D Secure")
+    }
+
+    func testOtherSessionFailuresUseTheSameReasonWithTheirOwnDetail() async throws {
+        _ = await payWithCard(engineError: "sessionCreationError(timeout)")
+
+        let data = try failedEventData()
+        XCTAssertEqual(data["reason"] as? String, "elements_three_ds_provider_session_failed")
+        XCTAssertEqual(data["provider_error_code"] as? String, "sessionCreationError(timeout)")
+        XCTAssertEqual(errors.last?.code, "threeds_unavailable")
+    }
+}

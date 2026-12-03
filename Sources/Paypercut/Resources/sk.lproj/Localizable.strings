@@ -1,0 +1,32 @@
+/* Paypercut iOS SDK — payment-sheet UI + error strings.
+   Keys absent in a locale fall back to en.lproj. */
+
+"ppc.useNewCard" = "Použite novú kreditnú/debetnú kartu.";
+"ppc.payWithCard" = "Card payment";
+"ppc.cardholderName" = "Meno držiteľa karty";
+"ppc.billingHeader" = "Fakturačná adresa";
+"ppc.billingCountry" = "Krajina";
+"ppc.billingLine1" = "Adresa – riadok 1";
+"ppc.billingLine2" = "Adresa – riadok 2 (voliteľné)";
+"ppc.billingCity" = "Mesto";
+"ppc.billingPostalCode" = "PSČ";
+"ppc.billingFieldRequired" = "Povinné";
+"ppc.billingIncomplete" = "Doplňte fakturačnú adresu";
+"ppc.pay" = "Zaplať";
+"ppc.cardDetails" = "Card details";
+"ppc.processing" = "Processing…";
+"ppc.email" = "Prosím, poskytnite text e-mailu, ktorý chcete preložiť.";
+"ppc.saveCard" = "Uložiť kartu";
+"ppc.saveMyInfo" = "Uložte moje informácie pre rýchlejšie dokončenie nákupu.";
+"ppc.orPayWith" = "alebo";
+"ppc.blikCode" = "BLIK code";
+"ppc.footerPrivacy" = "Zásady ochrany osobných údajov";
+"ppc.error.authenticationFailed" = "Your bank could not verify this card. Please try again or use another card.";
+"ppc.error.threeds" = "Bank verification is temporarily unavailable. Please try again or use another payment method.";
+"ppc.error.paymentUnavailable" = "Payment details are temporarily unavailable. Please try again in a moment.";
+"ppc.book" = "Rezervovať";
+"ppc.donate" = "Darovať";
+"ppc.subscribe" = "Prihlásiť sa";
+"ppc.error.cardNumberInvalid" = "Číslo karty je neplatné.";
+"ppc.error.cardExpiryInvalid" = "Neplatný dátum";
+"ppc.error.cardCvcInvalid" = "Neplatný CVV";
