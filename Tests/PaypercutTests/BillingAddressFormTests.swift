@@ -106,4 +106,11 @@ final class BillingAddressFormTests: XCTestCase {
         form.country = "BG"
         XCTAssertEqual(form.address, BillingAddress(line1: "1 Vitosha Blvd", city: "Sofia", postalCode: "1000", country: "BG"))
     }
+
+    func testRequiredFieldPlaceholdersCarryAnAsterisk() {
+        for field in [Field.country, .line1, .city, .postalCode] {
+            XCTAssertEqual(field.placeholder("Label"), "Label *", "\(field)")
+        }
+        XCTAssertEqual(Field.line2.placeholder("Address line 2 (optional)"), "Address line 2 (optional)")
+    }
 }
