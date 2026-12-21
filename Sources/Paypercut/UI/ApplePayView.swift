@@ -34,7 +34,6 @@ struct ApplePayButton: UIViewRepresentable {
 final class ApplePayCoordinator: NSObject, PKPaymentAuthorizationControllerDelegate {
     private var onAuthorize: ((Data, PKContact?) async -> Bool)?
     private var onFinish: (() -> Void)?
-    private var log: (String) -> Void = { _ in }
     private var controller: PKPaymentAuthorizationController?
 
     /// Whether the device can present Apple Pay for the given networks at all.
@@ -42,23 +41,15 @@ final class ApplePayCoordinator: NSObject, PKPaymentAuthorizationControllerDeleg
 
     func present(
         request: PKPaymentRequest,
-        log: @escaping (String) -> Void = { _ in },
         onAuthorize: @escaping (Data, PKContact?) async -> Bool,
         onFinish: @escaping () -> Void
     ) {
         self.onAuthorize = onAuthorize
         self.onFinish = onFinish
-        self.log = log
         let controller = PKPaymentAuthorizationController(paymentRequest: request)
         controller.delegate = self
         self.controller = controller
-        controller.present { presented in
-            if !presented {
-                // PassKit refuses to present for an invalid request, a merchant identifier missing from
-                // the app's entitlement, or no eligible card in Wallet.
-                log("Apple Pay sheet could not be presented.")
-            }
-        }
+        controller.present(completion: nil)
     }
 
     nonisolated func paymentAuthorizationController(
@@ -68,14 +59,8 @@ final class ApplePayCoordinator: NSObject, PKPaymentAuthorizationControllerDeleg
     ) {
         let tokenJSON = Self.serialize(payment.token)
         let billingContact = payment.billingContact
-        let network = payment.token.paymentMethod.network?.rawValue ?? "-"
-        // Identifies which processing certificate Apple encrypted with (base64 SHA-256 of its public key).
-        let header = ((try? JSONSerialization.jsonObject(with: payment.token.paymentData)) as? [String: Any])?["header"] as? [String: Any]
-        let publicKeyHash = header?["publicKeyHash"] as? String ?? "-"
         Task { @MainActor in
-            log("Apple Pay sheet authorized: network=\(network), billing contact=\(billingContact?.postalAddress != nil), certificate publicKeyHash=\(publicKeyHash).")
             let succeeded = await onAuthorize?(tokenJSON, billingContact) ?? false
-            log("Reporting \(succeeded ? "success" : "failure") to the Apple Pay sheet.")
             completion(PKPaymentAuthorizationResult(status: succeeded ? .success : .failure, errors: nil))
         }
     }

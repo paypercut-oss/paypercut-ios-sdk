@@ -12,6 +12,8 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-21
+
 ### Fixed
 - Apple Pay now appears in the sheet. Availability comes from a native-app session for your
   `applePayMerchantIdentifier` (`mobile_app_id`), backed by the payment processing certificate you
@@ -24,8 +26,6 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
   must use.
 
 ### Changed
-- With `enableLogging`, each Apple Pay step is logged (sheet presentation, authorization and the
-  certificate hash Apple encrypted with, tokenization result, payment method creation).
 - `WalletTokenizer.tokenizeApplePay` takes a `merchantRegistrationId`.
 
 ### Deprecated
@@ -60,5 +60,6 @@ First public release of the Paypercut Checkout iOS SDK.
 ### Requirements
 - iOS 15+, SwiftUI.
 
-[Unreleased]: https://github.com/paypercut-oss/paypercut-ios-sdk/compare/v2.0.3...HEAD
+[Unreleased]: https://github.com/paypercut-oss/paypercut-ios-sdk/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/paypercut-oss/paypercut-ios-sdk/compare/v2.0.3...v2.1.0
 [2.0.3]: https://github.com/paypercut-oss/paypercut-ios-sdk/releases/tag/v2.0.3

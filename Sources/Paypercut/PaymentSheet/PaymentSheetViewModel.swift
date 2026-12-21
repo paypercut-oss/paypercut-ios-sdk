@@ -96,7 +96,6 @@ public final class PaymentSheetViewModel: ObservableObject {
     /// not available. A failure here hides Apple Pay; the rest of the sheet still loads.
     private func loadNativeApplePay(_ session: CheckoutSession) async -> ElementsSession.NativeApplePay? {
         guard walletTokenizer != nil, let identifier = applePayMerchantIdentifier, !identifier.isEmpty else { return nil }
-        let logging = checkout.config.enableLogging
         do {
             let native = try await checkout.elementsSessionAPI().fetchNativeApplePay(
                 mobileAppId: identifier,
@@ -105,13 +104,8 @@ public final class PaymentSheetViewModel: ObservableObject {
                 mode: session.mode ?? "payment"
             )
             try native.verifyAccount(checkout.config.account)
-            guard let applePay = native.nativeApplePay(for: identifier) else {
-                PaypercutLog.debug(logging, "Apple Pay hidden: no active certificate registered for \(identifier) in this mode.")
-                return nil
-            }
-            return applePay
+            return native.nativeApplePay(for: identifier)
         } catch {
-            PaypercutLog.debug(logging, "Apple Pay hidden: native session failed: \(error)")
             return nil
         }
     }
@@ -267,24 +261,9 @@ public final class PaymentSheetViewModel: ObservableObject {
     /// was produced, so the coordinator can show success/failure in the Apple Pay sheet.
     @discardableResult
     public func payWithApplePay(applePaymentData: Data, email: String?, name: String? = nil, billing: BillingAddress? = nil) async -> Bool {
-        guard case .ready = state else {
-            log("Apple Pay authorized but the sheet is not ready (state: \(state)); reporting failure to Apple Pay.")
-            return false
-        }
-        guard !isBusy else {
-            log("Apple Pay authorized while another payment is in progress; reporting failure to Apple Pay.")
-            return false
-        }
-        guard let walletTokenizer else {
-            log("Apple Pay authorized but no wallet tokenizer is configured; reporting failure to Apple Pay.")
-            return false
-        }
-        guard let applePay = nativeApplePay else {
-            log("Apple Pay authorized but the native session has no active registration; reporting failure to Apple Pay.")
-            return false
-        }
+        guard case .ready = state, !isBusy,
+              let walletTokenizer, let applePay = nativeApplePay else { return false }
         let livemode = session?.livemode ?? false
-        log("Apple Pay authorized: \(applePaymentData.count) bytes of payment data, livemode=\(livemode), registration=\(applePay.registrationId).")
         beginProcessing()
         defer { isBusy = false }
         do {
@@ -297,25 +276,16 @@ public final class PaymentSheetViewModel: ObservableObject {
                     livemode: livemode
                 )
             } catch {
-                log("Apple Pay tokenization failed: \(error)")
                 await recordTokenizationFailed(wallet: "apple_pay", error: error)
                 fail(PaypercutError.api(code: "tokenization_failed", serverMessage: "", httpStatus: 0))
                 return false
             }
-            log("Apple Pay tokenized: token=\(tokenized.threeDSTokenId ?? "-"), brand=\(tokenized.brand ?? "-"), last4=\(tokenized.last4 ?? "-").")
             try await produce(tokenized, email: email, name: name, billing: billing)
-            log("Apple Pay payment method created.")
             return true
         } catch {
-            log("Apple Pay payment method creation failed: \(error)")
             fail(error)
             return false
         }
-    }
-
-    /// Development log line, printed only when the integrator sets `enableLogging`.
-    func log(_ message: @autoclosure () -> String) {
-        PaypercutLog.debug(checkout.config.enableLogging, message())
     }
 
     /// Selects an existing saved card — emits its `pm_…` directly. **No** network call, nothing

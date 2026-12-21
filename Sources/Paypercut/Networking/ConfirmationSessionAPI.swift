@@ -182,7 +182,7 @@ struct ConfirmationSessionAPI {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = body
         }
-        PaypercutLog.debug(enableLogging, "→ \(method) \(url.absoluteString)")
+        if enableLogging { print("[Paypercut] → \(method) \(url.absoluteString)") }
 
         let data: Data
         let response: URLResponse
@@ -194,7 +194,7 @@ struct ConfirmationSessionAPI {
         guard let http = response as? HTTPURLResponse else {
             throw PaypercutError.transport(underlying: "non-HTTP response")
         }
-        PaypercutLog.debug(enableLogging, "← \(http.statusCode) \(url.lastPathComponent)")
+        if enableLogging { print("[Paypercut] ← \(http.statusCode) \(url.lastPathComponent)") }
         guard (200..<300).contains(http.statusCode) else {
             if let parsed = try? JSONDecoder().decode(ConfirmationSessionServerError.self, from: data), let message = parsed.message {
                 throw PaypercutError.api(code: parsed.code, serverMessage: message, httpStatus: http.statusCode)
