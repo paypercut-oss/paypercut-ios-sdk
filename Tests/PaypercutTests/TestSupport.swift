@@ -96,11 +96,27 @@ struct FakeCardTokenizer: CardTokenizer {
 }
 
 struct FakeWalletTokenizer: WalletTokenizer {
+    /// The credentials of each tokenization call, for assertions.
+    final class Calls {
+        var values: [(btPublicKey: String, merchantRegistrationId: String?, livemode: Bool)] = []
+    }
+
     var card: TokenizedCard = TokenizedCard(brand: "mastercard", last4: "1111", wallet: "apple_pay", tokenIntentId: "ti_ap")
     var error: Error?
-    func tokenizeApplePay(applePaymentData: Data, btPublicKey: String, livemode: Bool) async throws -> TokenizedCard {
+    var calls = Calls()
+    func tokenizeApplePay(applePaymentData: Data, btPublicKey: String, merchantRegistrationId: String?, livemode: Bool) async throws -> TokenizedCard {
+        calls.values.append((btPublicKey, merchantRegistrationId, livemode))
         if let error { throw error }
         return card
+    }
+}
+
+extension URLRequest {
+    /// Whether this is the native-app (`mobile_app_id`) elements session request.
+    var isNativeElementsSession: Bool {
+        guard url?.path == "/v1/elements/sessions", let url else { return false }
+        return URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.contains { $0.name == "mobile_app_id" } ?? false
     }
 }
 
@@ -141,6 +157,35 @@ enum TestJSON {
       "ordered_payment_method_types_and_wallets": ["card", "blik", "apple_pay"],
       "merchant": { "name": "Demo Store", "country": "PL" } }
     """.utf8)
+
+    /// The Apple Pay merchant identifier the tests configure.
+    static let applePayMerchantId = "merchant.paypercut"
+
+    /// A native-app elements session (`mobile_app_id`): no payment domain, Apple Pay under top-level
+    /// `wallets`, as the API returns it.
+    static func nativeElements(
+        status: String = "active",
+        merchantRef: String? = applePayMerchantId,
+        registrationId: String? = "reg_1",
+        publicKey: String? = "key_native_bt",
+        accountId: String? = nil
+    ) -> Data {
+        var wallet: [String: Any] = ["status": status]
+        if let merchantRef { wallet["merchant_ref"] = merchantRef }
+        if status == "active" {
+            var tokenization: [String: Any] = [:]
+            if let registrationId { tokenization["registration_id"] = registrationId }
+            if let publicKey { tokenization["public_key"] = publicKey }
+            wallet["tokenization"] = tokenization
+        }
+        var body: [String: Any] = [
+            "wallets": ["apple_pay": wallet],
+            "apple_pay_preference": status == "active" ? "enabled" : "disabled",
+            "ordered_payment_method_types_and_wallets": status == "active" ? ["card", "apple_pay"] : ["card"],
+        ]
+        if let accountId { body["account_id"] = accountId }
+        return try! JSONSerialization.data(withJSONObject: body)
+    }
 
     static func paymentMethod(id: String) -> Data { Data("{ \"id\": \"\(id)\" }".utf8) }
     /// A created confirmation session; its events endpoint accepts the same body.

@@ -398,7 +398,7 @@ For the full contract and the outcome fields, see:
 You control which methods appear through the config you pass:
 
 - **Card** — an inline card form (captured into Paypercut's PCI-compliant vault; PAN never touches your app). Shown when `"card"` is in `paymentMethodTypes` (the default). When `allowSaveCard` is on, a "save card" checkbox lets the buyer opt in to reuse the card later.
-- **Apple Pay** — the native Apple Pay button appears when the device supports it, your account has it enabled, and you pass `applePayMerchantIdentifier`. Apple Pay also returns the buyer's billing address.
+- **Apple Pay** — the native Apple Pay button appears when the device supports it, you pass `applePayMerchantIdentifier`, and a payment processing certificate for that Merchant ID is active in your Merchant Dashboard for the current mode (see *Apple Pay setup*). Apple Pay also returns the buyer's billing address.
 - **Saved cards** — pass one or more `savedPaymentMethods` (fetched server-to-server for your customer) and they're offered for one-tap selection; selecting one returns its `pm_…` as-is.
 - **BLIK** (Poland / PLN) — add `"blik"` to `paymentMethodTypes`. Returns the entered **code** (`.blik`), not a payment method — your backend confirms the payment with the code and polls the result.
 
@@ -477,7 +477,7 @@ Make sure all of these are true, or Apple Pay won't appear / won't complete:
 - [ ] Your Merchant ID uses the `merchant.` prefix — e.g. `merchant.com.yourcompany.yourapp` (**not** your app's bundle id).
 - [ ] The **Apple Pay capability** is enabled on your app target and lists that Merchant ID (this writes it into your app's entitlement).
 - [ ] You pass that same identifier to the SDK as `applePayMerchantIdentifier` at `Paypercut(…)` init (omit to hide Apple Pay).
-- [ ] You've **registered the Merchant ID with Paypercut** (below) and it shows **Active** — required for **live** payments.
+- [ ] You've **uploaded a payment processing certificate** for that Merchant ID in the Merchant Dashboard (below) — once in **sandbox** and once in **live** mode.
 - [ ] You test on a **real device** with a card in Wallet — Apple Pay does not run in the iOS Simulator.
 
 Then complete the setup:
@@ -499,22 +499,29 @@ Paypercut(
 )
 ```
 
-**3. Register the Merchant ID with Paypercut** — *you ↔ Paypercut*
+**3. Register the Merchant ID with Paypercut** — *you, in the Merchant Dashboard and Apple Developer*
 
-Contact Paypercut to register your `merchant.…`. We generate a signing request (CSR); you upload it to your Merchant ID in Apple, then return the certificate Apple issues. We complete the registration so payments for that identifier can be processed. **None of these files go into your app** — only the merchant identifier (already in your entitlement) does. (Native Apple Pay has **no** domain-verification / `.well-known` step — that applies only to web Apple Pay.)
+Certificates are registered per mode: switch the Merchant Dashboard to **sandbox** and complete these steps, then switch to **live** and repeat them with a new CSR.
+
+1. In the [Merchant Dashboard](https://dashboard.paypercut.io), open **Settings → Payments → Apple Pay** and click **Add**. **Download the certificate signing request** (`apple_pay.certSigningRequest`). Paypercut generates its key; upload the certificate within 7 days, after which the CSR expires.
+2. In [Apple Developer](https://developer.apple.com/account/resources/identifiers/list/merchant) → **Merchant IDs**, select your Merchant ID and click **Create Certificate** under **Apple Pay Payment Processing Certificate**. Upload the CSR, then download the `.cer` file Apple issues.
+3. Back in the dashboard, upload the `.cer` and click **Submit**. Paypercut checks that Apple issued it for your Merchant ID and from this CSR.
+4. Return to Apple Developer, select the Merchant ID, and **activate** the certificate you just created.
+
+**None of these files go into your app** — only the merchant identifier (already in your entitlement) does. (Native Apple Pay has **no** domain-verification / `.well-known` step — that applies only to web Apple Pay.)
 
 #### What registration does (and doesn't) affect
 
-Registration is a **one-time setup** that lets Paypercut **decrypt** your Apple Pay tokens — it's what makes the SDK able to return a **payment method** (`pm_…`) from an Apple Pay tap **at all**:
+Registration is a **one-time setup per mode** that lets Paypercut **decrypt** your Apple Pay tokens — it's what makes the SDK offer Apple Pay **at all**:
 
-- **Without registration** (live): the Apple Pay tap fails to tokenize → you get `.failed`, no `pm_…`.
+- **Without registration** in the current mode: the sheet doesn't show the Apple Pay button.
 - **With registration**: the tap produces a `pm_…` → you **confirm it on your backend exactly like any card or saved-card payment method.**
 
 It does **not** change how you charge. Confirming the `pm_…` server-to-server is the same standard call for Apple Pay, card, and saved cards — there's no Apple-Pay-specific step on your backend.
 
 > **Note.** Apple Pay is pre-authenticated (like a 3DS cryptogram) → frictionless, no 3D Secure challenge.
 >
-> In **sandbox / test mode** Apple Pay works *before* registration is finished — test tokens are handled without the certificate. **Registration + the certificate are required for live.** A working sandbox flow does not prove live is set up.
+> In **sandbox / test mode** the SDK replaces the Apple Pay token with a test card before tokenizing, so the certificate is not used to decrypt it. A working sandbox flow shows the sandbox registration is in place; it does not prove the live certificate decrypts real tokens.
 
 ---
 

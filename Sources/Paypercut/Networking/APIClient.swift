@@ -107,8 +107,7 @@ struct APIClient {
     }
 
     private func log(_ message: @autoclosure () -> String) {
-        guard enableLogging else { return }
-        print("[Paypercut] \(message())")
+        PaypercutLog.debug(enableLogging, message())
     }
 }
 

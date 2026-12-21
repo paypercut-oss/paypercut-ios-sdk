@@ -14,10 +14,12 @@ final class PaymentSheetViewModelTests: XCTestCase {
     private func defaultHandler(
         createId: String = "pm_new",
         elementsStatus: Int = 200,
+        nativeElements: (status: Int, body: Data) = (200, TestJSON.nativeElements()),
         onCreate: (() -> Void)? = nil
     ) -> (URLRequest) -> (Int, Data) {
         { request in
             let path = request.url?.path ?? ""
+            if request.isNativeElementsSession { return nativeElements }
             switch path {
             case "/v1/elements/sessions":
                 return (elementsStatus, elementsStatus == 200 ? TestJSON.elements : Data("{}".utf8))
@@ -47,12 +49,14 @@ final class PaymentSheetViewModelTests: XCTestCase {
         checkout: Paypercut,
         recorder: Recorder,
         walletTokenizer: WalletTokenizer? = nil,
+        applePayMerchantIdentifier: String? = TestJSON.applePayMerchantId,
         cardTokenizer: CardTokenizer = FakeCardTokenizer()
     ) -> PaymentSheetViewModel {
         PaymentSheetViewModel(
             checkout: checkout,
             cardTokenizer: cardTokenizer,
             walletTokenizer: walletTokenizer,
+            applePayMerchantIdentifier: applePayMerchantIdentifier,
             onEvent: { recorder.events.append($0) },
             onResult: { recorder.results.append($0) }
         )

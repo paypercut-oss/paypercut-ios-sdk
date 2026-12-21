@@ -21,8 +21,10 @@ final class CustomerRequestTests: XCTestCase {
         { \(accountField)"payment_domain": { "wallet_provider": { "tenant_id": "ten_1", "public_key": "key_test_bt" },
           "wallets": { "apple_pay": { "status": "active", "merchant_ref": "merchant.paypercut" } } } }
         """.utf8)
+        let nativeElements = TestJSON.nativeElements(accountId: account)
         return StubURLProtocol.makeCheckout(config: config) { [unowned self] request in
             captured.append(request)
+            if request.isNativeElementsSession { return (200, nativeElements) }
             switch request.url?.path ?? "" {
             case "/v1/elements/sessions": return (200, elements)
             case "/v1/payment_methods": return (201, TestJSON.paymentMethod(id: "pm_1"))
@@ -36,6 +38,7 @@ final class CustomerRequestTests: XCTestCase {
             checkout: checkout,
             cardTokenizer: FakeCardTokenizer(),
             walletTokenizer: FakeWalletTokenizer(),
+            applePayMerchantIdentifier: TestJSON.applePayMerchantId,
             onEvent: { _ in },
             onResult: { _ in }
         )

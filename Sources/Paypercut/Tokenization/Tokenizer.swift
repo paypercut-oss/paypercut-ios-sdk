@@ -20,8 +20,9 @@ public protocol CardTokenizer {
 /// the encrypted `PKPayment.token.paymentData` on-device.
 public protocol WalletTokenizer {
     /// Tokenizes an authorized Apple Pay payment. `applePaymentData` is the full Apple Pay token JSON
-    /// (`paymentData` + `paymentMethod` + `transactionIdentifier`); `btPublicKey` comes from the
-    /// elements session. In test mode (`livemode == false`) a real sandbox token cannot be decrypted,
-    /// so mock card data is injected.
-    func tokenizeApplePay(applePaymentData: Data, btPublicKey: String, livemode: Bool) async throws -> TokenizedCard
+    /// (`paymentData` + `paymentMethod` + `transactionIdentifier`); `btPublicKey` and
+    /// `merchantRegistrationId` come from the native-app session's Apple Pay wallet. In test mode
+    /// (`livemode == false`) a real sandbox token cannot be decrypted, so mock card data is injected
+    /// and the registration is not sent.
+    func tokenizeApplePay(applePaymentData: Data, btPublicKey: String, merchantRegistrationId: String?, livemode: Bool) async throws -> TokenizedCard
 }

@@ -6,11 +6,11 @@ import Foundation
 /// The PassKit collection (presenting the sheet, getting `PKPayment`) is the iOS-only coordinator's
 /// job; this type is pure HTTP + mapping, so it builds and is unit-tested on any platform.
 struct BasisTheoryApplePayTokenizer: WalletTokenizer {
-    /// The tokenization endpoint must match the Apple gateway that produced the token: **live → Apple
-    /// production, test → Apple sandbox**. `baseURLOverride` is a test seam; when set it is used for
-    /// both modes.
+    /// Live tokens go to the production tenant; test tokens to the test tenant, which Basis Theory
+    /// requires to use `api.test.basistheory.com`. `baseURLOverride` is a test seam; when set it is
+    /// used for both modes.
     static let liveBaseURL = URL(string: "https://api.basistheory.com")!
-    static let testBaseURL = URL(string: "https://api.btsandbox.com")!
+    static let testBaseURL = URL(string: "https://api.test.basistheory.com")!
 
     /// Lifetime requested for the Apple Pay resource the vault creates. Without `expires_at` the
     /// vault keeps the resource until the device PAN expires (years). Paypercut reads the resource
@@ -39,7 +39,7 @@ struct BasisTheoryApplePayTokenizer: WalletTokenizer {
         baseURLOverride ?? (livemode ? Self.liveBaseURL : Self.testBaseURL)
     }
 
-    func tokenizeApplePay(applePaymentData: Data, btPublicKey: String, livemode: Bool) async throws -> TokenizedCard {
+    func tokenizeApplePay(applePaymentData: Data, btPublicKey: String, merchantRegistrationId: String?, livemode: Bool) async throws -> TokenizedCard {
         var token = (try JSONSerialization.jsonObject(with: applePaymentData)) as? [String: Any] ?? [:]
 
         // In test mode a real sandbox Apple Pay token cannot be decrypted, so replace the encrypted
@@ -54,10 +54,16 @@ struct BasisTheoryApplePayTokenizer: WalletTokenizer {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(btPublicKey, forHTTPHeaderField: "BT-API-KEY")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
+        var body: [String: Any] = [
             "apple_payment_data": token,
             "expires_at": Self.expiresAt(from: now()),
-        ])
+        ]
+        // The registration selects the merchant's certificate. Test mode sends mock data that no
+        // certificate decrypts, so the registration is dropped there.
+        if livemode, let merchantRegistrationId, !merchantRegistrationId.isEmpty {
+            body["merchant_registration_id"] = merchantRegistrationId
+        }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let data: Data
         let response: URLResponse

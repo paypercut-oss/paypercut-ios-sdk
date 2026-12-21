@@ -36,7 +36,7 @@ final class ApplePayTokenizerTests: XCTestCase {
             return (200, json)
         }
 
-        let card = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", livemode: true)
+        let card = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: "reg_1", livemode: true)
 
         XCTAssertEqual(card.wallet, "apple_pay")
         XCTAssertEqual(card.tokenIntentId, "ti_ap_1")
@@ -54,7 +54,7 @@ final class ApplePayTokenizerTests: XCTestCase {
         { "apple_pay": { "id": "ti_ap_2", "card": { "last4": "1111", "issuer_country": "US" } } }
         """.utf8)
         let tokenizer = makeTokenizer { _ in (200, json) }
-        let card = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", livemode: true)
+        let card = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: "reg_1", livemode: true)
         XCTAssertNil(card.country)
         XCTAssertEqual(card.last4, "1111")
     }
@@ -71,7 +71,7 @@ final class ApplePayTokenizerTests: XCTestCase {
             return (200, Data(#"{ "apple_pay": { "id": "ti_ap_3", "card": { "last4": "4242" } } }"#.utf8))
         }
 
-        _ = try await tokenizer.tokenizeApplePay(applePaymentData: realToken, btPublicKey: "key_bt", livemode: false)
+        _ = try await tokenizer.tokenizeApplePay(applePaymentData: realToken, btPublicKey: "key_bt", merchantRegistrationId: "reg_1", livemode: false)
 
         let apd = sentBody?["apple_payment_data"] as? [String: Any]
         let paymentData = apd?["paymentData"] as? [String: Any]
@@ -92,7 +92,7 @@ final class ApplePayTokenizerTests: XCTestCase {
             return (200, Data(#"{ "apple_pay": { "id": "ti_ap_4", "card": { "last4": "4242" } } }"#.utf8))
         }
 
-        _ = try await tokenizer.tokenizeApplePay(applePaymentData: realToken, btPublicKey: "key_bt", livemode: true)
+        _ = try await tokenizer.tokenizeApplePay(applePaymentData: realToken, btPublicKey: "key_bt", merchantRegistrationId: "reg_1", livemode: true)
 
         let apd = sentBody?["apple_payment_data"] as? [String: Any]
         let paymentData = apd?["paymentData"] as? [String: Any]
@@ -109,7 +109,7 @@ final class ApplePayTokenizerTests: XCTestCase {
             return (200, self.okResponse)
         }
 
-        _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", livemode: true)
+        _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: "reg_1", livemode: true)
 
         XCTAssertEqual(body?["expires_at"] as? String, "2026-11-09T21:00:00Z")
         XCTAssertNotNil(body?["apple_payment_data"])
@@ -123,7 +123,7 @@ final class ApplePayTokenizerTests: XCTestCase {
                 return (200, self.okResponse)
             }
             let before = Date()
-            _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", livemode: livemode)
+            _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: "reg_1", livemode: livemode)
 
             let raw = try XCTUnwrap(body?["expires_at"] as? String, "livemode=\(livemode)")
             let expiresAt = try XCTUnwrap(ISO8601DateFormatter().date(from: raw), "not ISO 8601: \(raw)")
@@ -133,10 +133,60 @@ final class ApplePayTokenizerTests: XCTestCase {
         }
     }
 
+    func testLiveModeSendsMerchantRegistrationId() async throws {
+        var body: [String: Any]?
+        let tokenizer = makeTokenizer { request in
+            body = self.sentBody(request)
+            return (200, self.okResponse)
+        }
+        _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: "reg_live", livemode: true)
+        XCTAssertEqual(body?["merchant_registration_id"] as? String, "reg_live")
+    }
+
+    func testTestModeOmitsMerchantRegistrationId() async throws {
+        var body: [String: Any]?
+        let tokenizer = makeTokenizer { request in
+            body = self.sentBody(request)
+            return (200, self.okResponse)
+        }
+        _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: "reg_test", livemode: false)
+        XCTAssertNotNil(body)
+        XCTAssertNil(body?["merchant_registration_id"], "mock test data is not decrypted by a certificate")
+    }
+
+    func testLiveModeOmitsMissingOrEmptyMerchantRegistrationId() async throws {
+        for registrationId in [nil, ""] as [String?] {
+            var body: [String: Any]?
+            let tokenizer = makeTokenizer { request in
+                body = self.sentBody(request)
+                return (200, self.okResponse)
+            }
+            _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: registrationId, livemode: true)
+            XCTAssertNotNil(body)
+            XCTAssertNil(body?["merchant_registration_id"])
+        }
+    }
+
+    func testRequestHostFollowsTheTenantMode() async throws {
+        for (livemode, host) in [(true, "api.basistheory.com"), (false, "api.test.basistheory.com")] {
+            var url: URL?
+            StubURLProtocol.handler = { request in
+                url = request.url
+                return (200, self.okResponse)
+            }
+            let configuration = URLSessionConfiguration.ephemeral
+            configuration.protocolClasses = [StubURLProtocol.self]
+            let tokenizer = BasisTheoryApplePayTokenizer(session: URLSession(configuration: configuration))
+            _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: "reg_1", livemode: livemode)
+            XCTAssertEqual(url?.host, host, "livemode=\(livemode)")
+            XCTAssertEqual(url?.path, "/apple-pay")
+        }
+    }
+
     func testNon2xxMapsToApiError() async {
         let tokenizer = makeTokenizer { _ in (422, Data("{}".utf8)) }
         do {
-            _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", livemode: true)
+            _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: "reg_1", livemode: true)
             XCTFail("expected an error")
         } catch let error as PaypercutError {
             guard case let .api(_, _, status) = error else { return XCTFail("expected .api") }

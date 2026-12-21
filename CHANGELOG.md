@@ -12,6 +12,23 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
 
 ## [Unreleased]
 
+### Fixed
+- Apple Pay now appears in the sheet. Availability comes from a native-app session for your
+  `applePayMerchantIdentifier` (`mobile_app_id`), backed by the payment processing certificate you
+  upload in the Merchant Dashboard. Previously the SDK read the payment-domain wallet, which is never
+  active for an app, so the button never showed.
+- Live Apple Pay tokens are tokenized with the merchant registration for your Merchant ID, so the
+  vault decrypts them with your certificate.
+- Test-mode Apple Pay is tokenized against `api.test.basistheory.com`, the endpoint test tenants
+  must use.
+
+### Changed
+- `WalletTokenizer.tokenizeApplePay` takes a `merchantRegistrationId`.
+
+### Deprecated
+- `ElementsSession.applePayActive` and `ElementsSession.applePayMerchantRef`. They describe the
+  web payment-domain wallet; the sheet no longer uses them.
+
 ## [2.0.3] - 2026-12-02
 
 First public release of the Paypercut Checkout iOS SDK.

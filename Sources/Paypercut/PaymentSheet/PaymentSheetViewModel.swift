@@ -30,17 +30,21 @@ public final class PaymentSheetViewModel: ObservableObject {
     /// Optional 3-D Secure provider. When set, manual-card tokenization runs 3DS before the payment
     /// method is created; `nil` skips 3DS.
     private let threeDSProvider: ThreeDSProvider?
+    /// The app's Apple Pay merchant identifier; `nil` hides Apple Pay.
+    private let applePayMerchantIdentifier: String?
     private let onEvent: (PaypercutEvent) -> Void
     private let onResult: (PaymentMethodResult) -> Void
 
     private var session: CheckoutSession?
     private var elements: ElementsSession?
+    private var nativeApplePay: ElementsSession.NativeApplePay?
 
     init(
         checkout: Paypercut,
         cardTokenizer: CardTokenizer,
         walletTokenizer: WalletTokenizer?,
         threeDSProvider: ThreeDSProvider? = nil,
+        applePayMerchantIdentifier: String? = nil,
         onEvent: @escaping (PaypercutEvent) -> Void,
         onResult: @escaping (PaymentMethodResult) -> Void
     ) {
@@ -48,6 +52,7 @@ public final class PaymentSheetViewModel: ObservableObject {
         self.cardTokenizer = cardTokenizer
         self.walletTokenizer = walletTokenizer
         self.threeDSProvider = threeDSProvider
+        self.applePayMerchantIdentifier = applePayMerchantIdentifier
         self.onEvent = onEvent
         self.onResult = onResult
     }
@@ -55,16 +60,18 @@ public final class PaymentSheetViewModel: ObservableObject {
     // MARK: - Loading
 
     /// Loads the read-only session (amount, saved cards, method types) then the elements session
-    /// (tokenization public key + wallet config). Both are required to render.
+    /// (tokenization public key + wallet config). Both are required to render. With an Apple Pay
+    /// merchant identifier, the native-app session is fetched alongside; it only decides Apple Pay.
     public func load() async {
         state = .loading
         inlineError = nil
+        nativeApplePay = nil
         let cfg = checkout.config
         do {
             let session = checkout.session()
             self.session = session
-            // `referrer_host` is required to receive the wallet configuration (tokenization key and
-            // wallets).
+            async let applePay = loadNativeApplePay(session)
+            // `referrer_host` is required to receive the tokenization key.
             let elements = try await checkout.elementsSessionAPI().fetch(
                 currency: session.currency.iso,
                 amount: session.amountTotal,
@@ -75,12 +82,37 @@ public final class PaymentSheetViewModel: ObservableObject {
             )
             try elements.verifyAccount(cfg.account)
             self.elements = elements
+            nativeApplePay = await applePay
             state = .ready(session, elements)
             onEvent(.loaded)
         } catch {
             let message = messageFor(error, fallbackKey: "ppc.error.generic")
             state = .failed(message)
             onEvent(.error(code: Self.apiCode(error), message: message))
+        }
+    }
+
+    /// The native Apple Pay wallet for the configured merchant identifier, or `nil` when Apple Pay is
+    /// not available. A failure here hides Apple Pay; the rest of the sheet still loads.
+    private func loadNativeApplePay(_ session: CheckoutSession) async -> ElementsSession.NativeApplePay? {
+        guard walletTokenizer != nil, let identifier = applePayMerchantIdentifier, !identifier.isEmpty else { return nil }
+        let logging = checkout.config.enableLogging
+        do {
+            let native = try await checkout.elementsSessionAPI().fetchNativeApplePay(
+                mobileAppId: identifier,
+                currency: session.currency.iso,
+                amount: session.amountTotal,
+                mode: session.mode ?? "payment"
+            )
+            try native.verifyAccount(checkout.config.account)
+            guard let applePay = native.nativeApplePay(for: identifier) else {
+                PaypercutLog.debug(logging, "Apple Pay hidden: no active certificate registered for \(identifier) in this mode.")
+                return nil
+            }
+            return applePay
+        } catch {
+            PaypercutLog.debug(logging, "Apple Pay hidden: native session failed: \(error)")
+            return nil
         }
     }
 
@@ -148,8 +180,9 @@ public final class PaymentSheetViewModel: ObservableObject {
         return session?.savedPaymentMethodOptions?.paymentMethodSave == "enabled"
     }
 
-    /// Apple Pay is offerable only when a wallet tokenizer is wired and the merchant has it active.
-    public var applePayConfigured: Bool { (walletTokenizer != nil) && (elements?.applePayActive ?? false) }
+    /// Apple Pay is offerable only when a wallet tokenizer is wired and the native-app session returned
+    /// an active registration for the app's merchant identifier.
+    public var applePayConfigured: Bool { walletTokenizer != nil && nativeApplePay != nil }
 
     // MARK: - Actions
 
@@ -235,7 +268,7 @@ public final class PaymentSheetViewModel: ObservableObject {
     @discardableResult
     public func payWithApplePay(applePaymentData: Data, email: String?, name: String? = nil, billing: BillingAddress? = nil) async -> Bool {
         guard case .ready = state, !isBusy,
-              let walletTokenizer, let btKey = elements?.btPublicKey else { return false }
+              let walletTokenizer, let applePay = nativeApplePay else { return false }
         beginProcessing()
         defer { isBusy = false }
         do {
@@ -243,7 +276,8 @@ public final class PaymentSheetViewModel: ObservableObject {
             do {
                 tokenized = try await walletTokenizer.tokenizeApplePay(
                     applePaymentData: applePaymentData,
-                    btPublicKey: btKey,
+                    btPublicKey: applePay.publicKey,
+                    merchantRegistrationId: applePay.registrationId,
                     livemode: session?.livemode ?? false
                 )
             } catch {
