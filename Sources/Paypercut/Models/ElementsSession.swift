@@ -36,7 +36,7 @@ public struct ElementsSession: Decodable, Sendable {
         public let tokenization: Tokenization?
     }
 
-    /// The Basis Theory merchant registration that decrypts this wallet's tokens.
+    /// The registration that decrypts this wallet's tokens.
     public struct Tokenization: Decodable, Sendable {
         public let registrationId: String?
         public let publicKey: String?

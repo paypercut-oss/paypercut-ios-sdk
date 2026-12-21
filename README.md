@@ -524,7 +524,7 @@ It does **not** change how you charge. Confirming the `pm_…` server-to-server 
 
 > **Note.** Apple Pay is pre-authenticated (like a 3DS cryptogram) → frictionless, no 3D Secure challenge.
 >
-> In **sandbox / test mode** Paypercut decrypts the real Apple Pay token with your sandbox certificate, exactly as in live. Test with Apple's sandbox test cards, not real cards: the sandbox vault is not PCI compliant. A working sandbox flow proves the sandbox registration; it does not prove the live one.
+> In **sandbox / test mode**, test with Apple's sandbox test cards. A working sandbox flow confirms your sandbox certificate, not your live one.
 
 ---
 

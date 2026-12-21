@@ -6,9 +6,8 @@ import Foundation
 /// The PassKit collection (presenting the sheet, getting `PKPayment`) is the iOS-only coordinator's
 /// job; this type is pure HTTP + mapping, so it builds and is unit-tested on any platform.
 struct BasisTheoryApplePayTokenizer: WalletTokenizer {
-    /// Live tokens go to the production tenant; test tokens to the test tenant, which Basis Theory
-    /// requires to use `api.test.basistheory.com`. `baseURLOverride` is a test seam; when set it is
-    /// used for both modes.
+    /// Live and test tokens go to their matching endpoint. `baseURLOverride` is a test seam; when set
+    /// it is used for both modes.
     static let liveBaseURL = URL(string: "https://api.basistheory.com")!
     static let testBaseURL = URL(string: "https://api.test.basistheory.com")!
 
@@ -40,8 +39,6 @@ struct BasisTheoryApplePayTokenizer: WalletTokenizer {
     }
 
     func tokenizeApplePay(applePaymentData: Data, btPublicKey: String, merchantRegistrationId: String?, livemode: Bool) async throws -> TokenizedCard {
-        // The real token in both modes: the vault rejects mock (`BasisTheory`-version) data from public
-        // keys, and the merchant registration decrypts genuine tokens in test tenants too.
         let token = (try JSONSerialization.jsonObject(with: applePaymentData)) as? [String: Any] ?? [:]
 
         var request = URLRequest(url: baseURL(livemode: livemode).appendingPathComponent("apple-pay"))
@@ -52,8 +49,7 @@ struct BasisTheoryApplePayTokenizer: WalletTokenizer {
             "apple_payment_data": token,
             "expires_at": Self.expiresAt(from: now()),
         ]
-        // The registration selects the merchant's certificate; without it the vault uses its own
-        // managed merchant, which cannot decrypt tokens for the merchant's identifier.
+        // The registration selects the certificate that decrypts the token.
         if let merchantRegistrationId, !merchantRegistrationId.isEmpty {
             body["merchant_registration_id"] = merchantRegistrationId
         }

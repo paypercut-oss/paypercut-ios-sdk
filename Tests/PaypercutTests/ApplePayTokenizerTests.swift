@@ -73,7 +73,7 @@ final class ApplePayTokenizerTests: XCTestCase {
         _ = try await tokenizer.tokenizeApplePay(applePaymentData: realToken, btPublicKey: "key_bt", merchantRegistrationId: "reg_1", livemode: false)
 
         let paymentData = (sentBody?["apple_payment_data"] as? [String: Any])?["paymentData"] as? [String: Any]
-        XCTAssertEqual(paymentData?["version"] as? String, "EC_v1", "mock BasisTheory data is rejected for public keys")
+        XCTAssertEqual(paymentData?["version"] as? String, "EC_v1", "the token is sent unchanged")
         XCTAssertEqual(paymentData?["data"] as? String, "REAL_ENCRYPTED")
     }
 
@@ -162,7 +162,7 @@ final class ApplePayTokenizerTests: XCTestCase {
         }
     }
 
-    func testRequestHostFollowsTheTenantMode() async throws {
+    func testRequestHostFollowsLivemode() async throws {
         for (livemode, host) in [(true, "api.basistheory.com"), (false, "api.test.basistheory.com")] {
             var url: URL?
             StubURLProtocol.handler = { request in
