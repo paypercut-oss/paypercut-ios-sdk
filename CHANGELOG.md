@@ -12,7 +12,7 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
 
 ## [Unreleased]
 
-## [2.1.0] - 2026-12-21
+## [2.0.4] - 2026-12-21
 
 ### Fixed
 - Apple Pay now appears in the sheet. Availability comes from a native-app session for your
@@ -60,6 +60,6 @@ First public release of the Paypercut Checkout iOS SDK.
 ### Requirements
 - iOS 15+, SwiftUI.
 
-[Unreleased]: https://github.com/paypercut-oss/paypercut-ios-sdk/compare/v2.1.0...HEAD
-[2.1.0]: https://github.com/paypercut-oss/paypercut-ios-sdk/compare/v2.0.3...v2.1.0
+[Unreleased]: https://github.com/paypercut-oss/paypercut-ios-sdk/compare/v2.0.4...HEAD
+[2.0.4]: https://github.com/paypercut-oss/paypercut-ios-sdk/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/paypercut-oss/paypercut-ios-sdk/releases/tag/v2.0.3

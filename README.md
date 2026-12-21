@@ -12,7 +12,7 @@ Add the package in Xcode (**File ▸ Add Package Dependencies…**) or in your `
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/paypercut-oss/paypercut-ios-sdk.git", from: "2.1.0"),
+    .package(url: "https://github.com/paypercut-oss/paypercut-ios-sdk.git", from: "2.0.4"),
 ],
 targets: [
     .target(
