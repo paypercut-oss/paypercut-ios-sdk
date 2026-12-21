@@ -475,10 +475,11 @@ Make sure all of these are true, or Apple Pay won't appear / won't complete:
 
 - [ ] A **paid Apple Developer Program** membership.
 - [ ] Your Merchant ID uses the `merchant.` prefix — e.g. `merchant.com.yourcompany.yourapp` (**not** your app's bundle id).
-- [ ] The **Apple Pay capability** is enabled on your app target and lists that Merchant ID (this writes it into your app's entitlement).
-- [ ] You pass that same identifier to the SDK as `applePayMerchantIdentifier` at `Paypercut(…)` init (omit to hide Apple Pay).
-- [ ] You've **uploaded a payment processing certificate** for that Merchant ID in the Merchant Dashboard (below) — once in **sandbox** and once in **live** mode.
-- [ ] You test on a **real device** with a card in Wallet — Apple Pay does not run in the iOS Simulator.
+- [ ] You use a **separate Merchant ID for sandbox and for live** — e.g. `merchant.com.yourcompany.yourapp.sandbox` and `merchant.com.yourcompany.yourapp`. A Merchant ID has one active payment processing certificate, so one Merchant ID cannot serve both modes.
+- [ ] The **Apple Pay capability** is enabled on your app target and lists both Merchant IDs (this writes them into your app's entitlement).
+- [ ] You pass the Merchant ID for the current mode to the SDK as `applePayMerchantIdentifier` at `Paypercut(…)` init (omit to hide Apple Pay).
+- [ ] You've **uploaded a payment processing certificate** in the Merchant Dashboard (below) for each Merchant ID: the sandbox one in **sandbox** mode, the live one in **live** mode — and **activated** each in Apple Developer.
+- [ ] You test on a **real device** — Apple Pay does not run in the iOS Simulator. In sandbox, sign in with an [Apple sandbox tester account](https://developer.apple.com/apple-pay/sandbox-testing/) and add Apple's test cards to Wallet.
 
 Then complete the setup:
 
@@ -501,12 +502,14 @@ Paypercut(
 
 **3. Register the Merchant ID with Paypercut** — *you, in the Merchant Dashboard and Apple Developer*
 
-Certificates are registered per mode: switch the Merchant Dashboard to **sandbox** and complete these steps, then switch to **live** and repeat them with a new CSR.
+Certificates are registered per mode: switch the Merchant Dashboard to **sandbox** and complete these steps for your sandbox Merchant ID, then switch to **live** and repeat them, with a new CSR, for your live Merchant ID. Use the same Merchant Dashboard account and mode for every step — the CSR only matches a certificate uploaded to the account and mode that created it.
 
 1. In the [Merchant Dashboard](https://dashboard.paypercut.io), open **Settings → Payments → Apple Pay** and click **Add**. **Download the certificate signing request** (`apple_pay.certSigningRequest`). Paypercut generates its key; upload the certificate within 7 days, after which the CSR expires.
 2. In [Apple Developer](https://developer.apple.com/account/resources/identifiers/list/merchant) → **Merchant IDs**, select your Merchant ID and click **Create Certificate** under **Apple Pay Payment Processing Certificate**. Upload the CSR, then download the `.cer` file Apple issues.
 3. Back in the dashboard, upload the `.cer` and click **Submit**. Paypercut checks that Apple issued it for your Merchant ID and from this CSR.
-4. Return to Apple Developer, select the Merchant ID, and **activate** the certificate you just created.
+4. Return to Apple Developer, select the Merchant ID, and **activate** the certificate you just created. Until it is active, Apple encrypts tokens for the previous certificate and Paypercut cannot decrypt them (tokenization fails).
+
+> **Activating revokes the Merchant ID's other certificates.** Apple revokes every previous payment processing certificate for that Merchant ID, and revocation cannot be undone. If the Merchant ID already processes Apple Pay through another provider, that integration stops working — use a new Merchant ID for Paypercut instead.
 
 **None of these files go into your app** — only the merchant identifier (already in your entitlement) does. (Native Apple Pay has **no** domain-verification / `.well-known` step — that applies only to web Apple Pay.)
 
@@ -521,7 +524,7 @@ It does **not** change how you charge. Confirming the `pm_…` server-to-server 
 
 > **Note.** Apple Pay is pre-authenticated (like a 3DS cryptogram) → frictionless, no 3D Secure challenge.
 >
-> In **sandbox / test mode** the SDK replaces the Apple Pay token with a test card before tokenizing, so the certificate is not used to decrypt it. A working sandbox flow shows the sandbox registration is in place; it does not prove the live certificate decrypts real tokens.
+> In **sandbox / test mode** Paypercut decrypts the real Apple Pay token with your sandbox certificate, exactly as in live. Test with Apple's sandbox test cards, not real cards: the sandbox vault is not PCI compliant. A working sandbox flow proves the sandbox registration; it does not prove the live one.
 
 ---
 

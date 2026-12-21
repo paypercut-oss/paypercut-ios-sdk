@@ -434,15 +434,20 @@ struct PaymentSheetView: View {
     }
 
     private func startApplePay(_ session: CheckoutSession, _ elements: ElementsSession) {
-        guard let merchantIdentifier = applePayMerchantIdentifier else { return }
+        guard let merchantIdentifier = applePayMerchantIdentifier else {
+            viewModel.log("Apple Pay tapped without a merchant identifier; nothing presented.")
+            return
+        }
         let request = ApplePayRequestBuilder.makeRequest(
             session: session,
             elements: elements,
             merchantIdentifier: merchantIdentifier,
             collectBillingAddress: viewModel.collectBillingAddress
         )
+        viewModel.log("Presenting Apple Pay: merchant=\(request.merchantIdentifier), country=\(request.countryCode), currency=\(request.currencyCode), amount=\(request.paymentSummaryItems.last?.amount ?? 0), networks=\(request.supportedNetworks.map(\.rawValue)), billing=\(!request.requiredBillingContactFields.isEmpty).")
         applePay.present(
             request: request,
+            log: { viewModel.log($0) },
             onAuthorize: { data, contact in
                 await viewModel.payWithApplePay(
                     applePaymentData: data,
@@ -451,7 +456,7 @@ struct PaymentSheetView: View {
                     billing: ApplePayRequestBuilder.billingAddress(from: contact)
                 )
             },
-            onFinish: {}
+            onFinish: { viewModel.log("Apple Pay sheet dismissed.") }
         )
     }
 

@@ -17,12 +17,15 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
   `applePayMerchantIdentifier` (`mobile_app_id`), backed by the payment processing certificate you
   upload in the Merchant Dashboard. Previously the SDK read the payment-domain wallet, which is never
   active for an app, so the button never showed.
-- Live Apple Pay tokens are tokenized with the merchant registration for your Merchant ID, so the
-  vault decrypts them with your certificate.
+- Apple Pay tokens are tokenized with the merchant registration for your Merchant ID in live and
+  sandbox, so the vault decrypts them with your certificate. Sandbox no longer substitutes mock
+  payment data, which the vault rejected (`422 Test payment data not allowed`).
 - Test-mode Apple Pay is tokenized against `api.test.basistheory.com`, the endpoint test tenants
   must use.
 
 ### Changed
+- With `enableLogging`, each Apple Pay step is logged (sheet presentation, authorization and the
+  certificate hash Apple encrypted with, tokenization result, payment method creation).
 - `WalletTokenizer.tokenizeApplePay` takes a `merchantRegistrationId`.
 
 ### Deprecated

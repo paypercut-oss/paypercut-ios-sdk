@@ -40,15 +40,9 @@ struct BasisTheoryApplePayTokenizer: WalletTokenizer {
     }
 
     func tokenizeApplePay(applePaymentData: Data, btPublicKey: String, merchantRegistrationId: String?, livemode: Bool) async throws -> TokenizedCard {
-        var token = (try JSONSerialization.jsonObject(with: applePaymentData)) as? [String: Any] ?? [:]
-
-        // In test mode a real sandbox Apple Pay token cannot be decrypted, so replace the encrypted
-        // `paymentData.data` with mock card data before tokenizing.
-        if !livemode, var paymentData = token["paymentData"] as? [String: Any] {
-            paymentData["data"] = Self.mockPaymentDataJSON
-            paymentData["version"] = "BasisTheory"
-            token["paymentData"] = paymentData
-        }
+        // The real token in both modes: the vault rejects mock (`BasisTheory`-version) data from public
+        // keys, and the merchant registration decrypts genuine tokens in test tenants too.
+        let token = (try JSONSerialization.jsonObject(with: applePaymentData)) as? [String: Any] ?? [:]
 
         var request = URLRequest(url: baseURL(livemode: livemode).appendingPathComponent("apple-pay"))
         request.httpMethod = "POST"
@@ -58,9 +52,9 @@ struct BasisTheoryApplePayTokenizer: WalletTokenizer {
             "apple_payment_data": token,
             "expires_at": Self.expiresAt(from: now()),
         ]
-        // The registration selects the merchant's certificate. Test mode sends mock data that no
-        // certificate decrypts, so the registration is dropped there.
-        if livemode, let merchantRegistrationId, !merchantRegistrationId.isEmpty {
+        // The registration selects the merchant's certificate; without it the vault uses its own
+        // managed merchant, which cannot decrypt tokens for the merchant's identifier.
+        if let merchantRegistrationId, !merchantRegistrationId.isEmpty {
             body["merchant_registration_id"] = merchantRegistrationId
         }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -92,25 +86,6 @@ struct BasisTheoryApplePayTokenizer: WalletTokenizer {
         }
         return Self.map(decoded)
     }
-
-    /// Sandbox Apple Pay mock payment data, JSON-stringified into `paymentData.data`.
-    private static let mockPaymentDataJSON: String = {
-        let mock: [String: Any] = [
-            "applicationPrimaryAccountNumber": "4242424242424242",
-            "applicationExpirationDate": "300930",
-            "currencyCode": "840",
-            "transactionAmount": 1,
-            "cardholderName": "Test User",
-            "deviceManufacturerIdentifier": "040010030273",
-            "paymentDataType": "3DSecure",
-            "paymentData": [
-                "onlinePaymentCryptogram": "AJkCCReZIncEQFcQBZkiAAAAAAA=",
-                "eciIndicator": "7",
-            ],
-        ]
-        let data = (try? JSONSerialization.data(withJSONObject: mock)) ?? Data()
-        return String(data: data, encoding: .utf8) ?? "{}"
-    }()
 
     /// Maps an Apple Pay token intent → `TokenizedCard` (card metadata, `wallet = apple_pay`,
     /// `tokenIntentId = id`).

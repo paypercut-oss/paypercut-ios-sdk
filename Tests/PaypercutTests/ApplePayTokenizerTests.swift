@@ -59,26 +59,22 @@ final class ApplePayTokenizerTests: XCTestCase {
         XCTAssertEqual(card.last4, "1111")
     }
 
-    func testSandboxInjectsMockPaymentDataAndVersion() async throws {
+    func testTestModeSendsTheRealPaymentData() async throws {
         let realToken = Data("""
         { "paymentData": { "version": "EC_v1", "data": "REAL_ENCRYPTED", "signature": "sig" },
           "paymentMethod": { "type": "debit" }, "transactionIdentifier": "abc" }
         """.utf8)
         var sentBody: [String: Any]?
         let tokenizer = makeTokenizer { request in
-            let body = (request.httpBodyData).flatMap { try? JSONSerialization.jsonObject(with: $0) }
-            sentBody = body as? [String: Any]
-            return (200, Data(#"{ "apple_pay": { "id": "ti_ap_3", "card": { "last4": "4242" } } }"#.utf8))
+            sentBody = self.sentBody(request)
+            return (200, self.okResponse)
         }
 
         _ = try await tokenizer.tokenizeApplePay(applePaymentData: realToken, btPublicKey: "key_bt", merchantRegistrationId: "reg_1", livemode: false)
 
-        let apd = sentBody?["apple_payment_data"] as? [String: Any]
-        let paymentData = apd?["paymentData"] as? [String: Any]
-        XCTAssertEqual(paymentData?["version"] as? String, "BasisTheory")
-        let injected = (paymentData?["data"] as? String).flatMap { $0.data(using: .utf8) }
-            .flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any]
-        XCTAssertEqual(injected?["applicationPrimaryAccountNumber"] as? String, "4242424242424242")
+        let paymentData = (sentBody?["apple_payment_data"] as? [String: Any])?["paymentData"] as? [String: Any]
+        XCTAssertEqual(paymentData?["version"] as? String, "EC_v1", "mock BasisTheory data is rejected for public keys")
+        XCTAssertEqual(paymentData?["data"] as? String, "REAL_ENCRYPTED")
     }
 
     func testLiveModeLeavesPaymentDataUntouched() async throws {
@@ -143,25 +139,24 @@ final class ApplePayTokenizerTests: XCTestCase {
         XCTAssertEqual(body?["merchant_registration_id"] as? String, "reg_live")
     }
 
-    func testTestModeOmitsMerchantRegistrationId() async throws {
+    func testTestModeSendsMerchantRegistrationId() async throws {
         var body: [String: Any]?
         let tokenizer = makeTokenizer { request in
             body = self.sentBody(request)
             return (200, self.okResponse)
         }
         _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: "reg_test", livemode: false)
-        XCTAssertNotNil(body)
-        XCTAssertNil(body?["merchant_registration_id"], "mock test data is not decrypted by a certificate")
+        XCTAssertEqual(body?["merchant_registration_id"] as? String, "reg_test")
     }
 
-    func testLiveModeOmitsMissingOrEmptyMerchantRegistrationId() async throws {
-        for registrationId in [nil, ""] as [String?] {
+    func testOmitsMissingOrEmptyMerchantRegistrationId() async throws {
+        for (registrationId, livemode) in [(nil, true), ("", true), (nil, false), ("", false)] as [(String?, Bool)] {
             var body: [String: Any]?
             let tokenizer = makeTokenizer { request in
                 body = self.sentBody(request)
                 return (200, self.okResponse)
             }
-            _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: registrationId, livemode: true)
+            _ = try await tokenizer.tokenizeApplePay(applePaymentData: Data("{}".utf8), btPublicKey: "key_bt", merchantRegistrationId: registrationId, livemode: livemode)
             XCTAssertNotNil(body)
             XCTAssertNil(body?["merchant_registration_id"])
         }
