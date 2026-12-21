@@ -155,7 +155,7 @@ struct BillingForm: View {
             }
         } label: {
             HStack {
-                Text(form.country.isEmpty ? t("ppc.billingCountry") : (Self.name(for: form.country) ?? form.country))
+                Text(form.country.isEmpty ? BillingAddressForm.Field.country.placeholder(t("ppc.billingCountry")) : (Self.name(for: form.country) ?? form.country))
                     .font(theme.font(.body))
                     .foregroundStyle(form.country.isEmpty ? theme.placeholder : theme.onSurface)
                 Spacer()
@@ -164,12 +164,14 @@ struct BillingForm: View {
             .padding(.horizontal, 12).frame(height: 48)
             .background(border(for: .country))
         }
+        .accessibilityLabel(Text(t("ppc.billingCountry")))
+        .accessibilityValue(Text(form.country.isEmpty ? "" : (Self.name(for: form.country) ?? form.country)))
     }
 
     private func field(_ field: BillingAddressForm.Field, _ placeholder: String, content: UITextContentType) -> some View {
         withRequiredHint(field) {
             TextField("", text: $form[field])
-                .sheetTextInput(placeholder, isEmpty: form[field].isEmpty, theme: theme)
+                .sheetTextInput(field.placeholder(placeholder), isEmpty: form[field].isEmpty, theme: theme, accessibilityLabel: placeholder)
                 .textContentType(content)
                 .focused($focused, equals: field)
                 .padding(.horizontal, 12).frame(height: 48)
@@ -194,12 +196,12 @@ struct BillingForm: View {
 
 extension View {
     /// Styles a `TextField` created with an empty title: body font, typed text in the text colour, and
-    /// `placeholder` in the dimmed placeholder colour while the field is empty. The placeholder stays
-    /// the field's accessibility label.
-    func sheetTextInput(_ placeholder: String, isEmpty: Bool, theme: PaypercutTheme) -> some View {
+    /// `placeholder` in the dimmed placeholder colour while the field is empty. `accessibilityLabel`
+    /// (default: the placeholder) is the field's spoken label.
+    func sheetTextInput(_ placeholder: String, isEmpty: Bool, theme: PaypercutTheme, accessibilityLabel: String? = nil) -> some View {
         font(theme.font(.body))
             .foregroundStyle(theme.onSurface)
-            .accessibilityLabel(Text(placeholder))
+            .accessibilityLabel(Text(accessibilityLabel ?? placeholder))
             .overlay(alignment: .leading) {
                 if isEmpty {
                     Text(placeholder)

@@ -11,6 +11,9 @@ struct BillingAddressForm: Equatable {
 
         static let required: [Field] = [.country, .line1, .city, .postalCode]
         var isRequired: Bool { Self.required.contains(self) }
+
+        /// The field's placeholder, with an asterisk when the field is required.
+        func placeholder(_ label: String) -> String { isRequired ? "\(label) *" : label }
     }
 
     var country: String
