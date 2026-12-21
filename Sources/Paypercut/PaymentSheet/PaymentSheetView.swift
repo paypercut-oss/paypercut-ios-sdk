@@ -50,6 +50,7 @@ struct PaymentSheetView: View {
             cardTokenizer: BasisTheoryCardTokenizer(elements: elements),
             walletTokenizer: BasisTheoryApplePayTokenizer(),
             threeDSProvider: Self.makeThreeDSProvider(checkout: checkout),
+            applePayMerchantIdentifier: applePayMerchantIdentifier,
             onEvent: onEvent,
             onResult: onResult
         ))
@@ -429,9 +430,7 @@ struct PaymentSheetView: View {
     // MARK: - Apple Pay
 
     private func applePayVisible(_ elements: ElementsSession) -> Bool {
-        viewModel.applePayConfigured
-            && applePayMerchantIdentifier != nil
-            && ApplePayCoordinator.canMakePayments()
+        viewModel.applePayConfigured && ApplePayCoordinator.canMakePayments()
     }
 
     private func startApplePay(_ session: CheckoutSession, _ elements: ElementsSession) {

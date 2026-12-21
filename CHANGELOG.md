@@ -12,6 +12,20 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
 
 ## [Unreleased]
 
+## [2.0.4] - 2026-12-21
+
+### Fixed
+- Apple Pay appears in the payment sheet once a payment processing certificate for your
+  `applePayMerchantIdentifier` is added in the Merchant Dashboard for the current mode.
+- Apple Pay payments in sandbox and live are processed with the certificate you added.
+
+### Changed
+- `WalletTokenizer.tokenizeApplePay` takes a `merchantRegistrationId`.
+
+### Deprecated
+- `ElementsSession.applePayActive` and `ElementsSession.applePayMerchantRef`; the sheet no longer
+  uses them.
+
 ## [2.0.3] - 2026-12-02
 
 First public release of the Paypercut Checkout iOS SDK.
@@ -40,5 +54,6 @@ First public release of the Paypercut Checkout iOS SDK.
 ### Requirements
 - iOS 15+, SwiftUI.
 
-[Unreleased]: https://github.com/paypercut-oss/paypercut-ios-sdk/compare/v2.0.3...HEAD
+[Unreleased]: https://github.com/paypercut-oss/paypercut-ios-sdk/compare/v2.0.4...HEAD
+[2.0.4]: https://github.com/paypercut-oss/paypercut-ios-sdk/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/paypercut-oss/paypercut-ios-sdk/releases/tag/v2.0.3

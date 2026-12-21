@@ -6,11 +6,10 @@ import Foundation
 /// The PassKit collection (presenting the sheet, getting `PKPayment`) is the iOS-only coordinator's
 /// job; this type is pure HTTP + mapping, so it builds and is unit-tested on any platform.
 struct BasisTheoryApplePayTokenizer: WalletTokenizer {
-    /// The tokenization endpoint must match the Apple gateway that produced the token: **live → Apple
-    /// production, test → Apple sandbox**. `baseURLOverride` is a test seam; when set it is used for
-    /// both modes.
+    /// Live and test tokens go to their matching endpoint. `baseURLOverride` is a test seam; when set
+    /// it is used for both modes.
     static let liveBaseURL = URL(string: "https://api.basistheory.com")!
-    static let testBaseURL = URL(string: "https://api.btsandbox.com")!
+    static let testBaseURL = URL(string: "https://api.test.basistheory.com")!
 
     /// Lifetime requested for the Apple Pay resource the vault creates. Without `expires_at` the
     /// vault keeps the resource until the device PAN expires (years). Paypercut reads the resource
@@ -39,25 +38,22 @@ struct BasisTheoryApplePayTokenizer: WalletTokenizer {
         baseURLOverride ?? (livemode ? Self.liveBaseURL : Self.testBaseURL)
     }
 
-    func tokenizeApplePay(applePaymentData: Data, btPublicKey: String, livemode: Bool) async throws -> TokenizedCard {
-        var token = (try JSONSerialization.jsonObject(with: applePaymentData)) as? [String: Any] ?? [:]
-
-        // In test mode a real sandbox Apple Pay token cannot be decrypted, so replace the encrypted
-        // `paymentData.data` with mock card data before tokenizing.
-        if !livemode, var paymentData = token["paymentData"] as? [String: Any] {
-            paymentData["data"] = Self.mockPaymentDataJSON
-            paymentData["version"] = "BasisTheory"
-            token["paymentData"] = paymentData
-        }
+    func tokenizeApplePay(applePaymentData: Data, btPublicKey: String, merchantRegistrationId: String?, livemode: Bool) async throws -> TokenizedCard {
+        let token = (try JSONSerialization.jsonObject(with: applePaymentData)) as? [String: Any] ?? [:]
 
         var request = URLRequest(url: baseURL(livemode: livemode).appendingPathComponent("apple-pay"))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(btPublicKey, forHTTPHeaderField: "BT-API-KEY")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
+        var body: [String: Any] = [
             "apple_payment_data": token,
             "expires_at": Self.expiresAt(from: now()),
-        ])
+        ]
+        // The registration selects the certificate that decrypts the token.
+        if let merchantRegistrationId, !merchantRegistrationId.isEmpty {
+            body["merchant_registration_id"] = merchantRegistrationId
+        }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let data: Data
         let response: URLResponse
@@ -86,25 +82,6 @@ struct BasisTheoryApplePayTokenizer: WalletTokenizer {
         }
         return Self.map(decoded)
     }
-
-    /// Sandbox Apple Pay mock payment data, JSON-stringified into `paymentData.data`.
-    private static let mockPaymentDataJSON: String = {
-        let mock: [String: Any] = [
-            "applicationPrimaryAccountNumber": "4242424242424242",
-            "applicationExpirationDate": "300930",
-            "currencyCode": "840",
-            "transactionAmount": 1,
-            "cardholderName": "Test User",
-            "deviceManufacturerIdentifier": "040010030273",
-            "paymentDataType": "3DSecure",
-            "paymentData": [
-                "onlinePaymentCryptogram": "AJkCCReZIncEQFcQBZkiAAAAAAA=",
-                "eciIndicator": "7",
-            ],
-        ]
-        let data = (try? JSONSerialization.data(withJSONObject: mock)) ?? Data()
-        return String(data: data, encoding: .utf8) ?? "{}"
-    }()
 
     /// Maps an Apple Pay token intent → `TokenizedCard` (card metadata, `wallet = apple_pay`,
     /// `tokenIntentId = id`).
