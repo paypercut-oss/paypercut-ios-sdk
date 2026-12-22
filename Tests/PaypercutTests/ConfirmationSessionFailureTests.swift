@@ -50,9 +50,12 @@ final class ConfirmationSessionFailureTests: XCTestCase {
         await vm.load()
         await vm.payWithCard(email: "buyer@example.com")
 
-        XCTAssertEqual(vm.inlineError, "No such customer: 'cus_live_1'")
+        let shown = "Something went wrong. Please try again.\nRef: resource_missing"
+        XCTAssertEqual(vm.inlineError, shown, "the API text is not shown to the buyer")
         XCTAssertEqual(errors.last?.code, "resource_missing")
-        XCTAssertEqual(errors.last?.message, "No such customer: 'cus_live_1'")
+        XCTAssertEqual(errors.last?.message, shown)
+        XCTAssertEqual(checkout?.lastError?.stage, .confirmationSession)
+        XCTAssertEqual(checkout?.lastError?.detail, "HTTP 404 resource_missing No such customer: 'cus_live_1'")
         XCTAssertTrue(paymentMethodRequests().isEmpty, "no payment method is created without a confirmation session")
         XCTAssertNil(checkout?.lastConfirmationSessionId)
     }
