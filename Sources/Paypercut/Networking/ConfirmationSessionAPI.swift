@@ -12,6 +12,7 @@ struct ConfirmationSessionAPI {
     var customer: String? = nil
     var session: URLSession = .shared
     var enableLogging: Bool = false
+    var requestIds: RequestIdTracker? = nil
 
     /// `POST /v1/confirmation_sessions` → the confirmation session id. `customer` (`01…`) and `wallet`
     /// (`apple_pay` / `google_pay`) are sent when present; nil values are omitted from the body. The SDK
@@ -196,6 +197,7 @@ struct ConfirmationSessionAPI {
         }
         if enableLogging { print("[Paypercut] ← \(http.statusCode) \(url.lastPathComponent)") }
         guard (200..<300).contains(http.statusCode) else {
+            requestIds?.recordFailure(http)
             if let parsed = try? JSONDecoder().decode(ConfirmationSessionServerError.self, from: data), let message = parsed.message {
                 throw PaypercutError.api(code: parsed.code, serverMessage: message, httpStatus: http.statusCode)
             }

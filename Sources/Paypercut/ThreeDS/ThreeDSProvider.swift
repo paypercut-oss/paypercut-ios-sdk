@@ -40,6 +40,16 @@ struct ThreeDSSessionStartFailure: Error, Equatable {
         else { return nil }
         return String(detail[range])
     }
+    /// The buyer's message: a card whose version can't run in the app needs another card, so retrying
+    /// is not suggested.
+    var messageKey: String {
+        unsupportedMessageVersion == nil ? "ppc.error.threeds" : "ppc.error.threedsVersionUnsupported"
+    }
+
+    /// The technical reason for logs, naming the version when it was the cause.
+    var reportDetail: String {
+        unsupportedMessageVersion.map { "3-D Secure version \($0) is not supported in the app: \(detail)" } ?? detail
+    }
 }
 
 /// The result of an authenticate call: the outcome plus the provider session id and

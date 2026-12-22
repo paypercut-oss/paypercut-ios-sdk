@@ -310,9 +310,33 @@ The `.error` event (and `.failed` result) carries a `code` and a buyer-safe `mes
 | `threeds_authentication_failed` | 3-D Secure (in-sheet) | The issuer declined authentication, or the buyer failed / cancelled the challenge. |
 | `threeds_unavailable` | 3-D Secure (in-sheet), or `handleNextAction` | 3-D Secure couldn't be started on this device for this card. The payment stops; the buyer can try another payment method. When the card's 3-D Secure version can't run in the app (below 2.2.0), the buyer is asked to use another card; with `proceedOnThreeDSUnavailable` the sheet continues without 3-D Secure instead. |
 | `card_declined`, `session_expired`, `payment_method_unavailable`, `wallet_not_available`, … | Starting the payment, or payment-method create | The Paypercut API rejected the call (for example an unknown `customer`); the code is the API's own error code. |
-| `nil` | Network / parsing | A transport or decode failure — the `message` is generic on purpose. |
+| `nil` | Network / parsing | A transport or decode failure. |
 
-The `message` is deliberately generic for tokenization and network failures — the SDK never surfaces vault / HTTP internals to the buyer. On a **tokenization** failure the SDK also records the developer-facing detail as server-side telemetry (correlated to the attempt), so if an integrator only has `tokenization_failed` + the approximate time and account, we can still find the underlying cause on our side.
+The buyer sees a translated message for the codes that have one (for example `card_declined`, `threeds_authentication_failed`, `threeds_unavailable`, `session_expired`). Any other error shows a generic message followed by a reference line — the code, and the API request id when there is one:
+
+```
+Something went wrong. Please try again.
+Ref: invalid_request · req_…
+```
+
+The reference is `network` for a connection failure. API and provider error text is never shown to the buyer.
+
+#### Error details for your logs
+
+`paypercut.lastError` holds the most recent error the sheet showed, with the technical detail behind it:
+
+```swift
+if let error = paypercut.lastError {
+    // error.code       — same code as the .error event, or nil for a network failure
+    // error.message    — what the buyer saw
+    // error.detail     — the technical reason (never card data)
+    // error.requestId  — the failed API request's id, when there is one
+    // error.stage      — where it failed; rawValue: session_load, confirmation_session, tokenization, wallet, three_ds, payment_method_create
+    logger.error("Paypercut \(error.stage.rawValue) \(error.code ?? "-"): \(error.detail ?? "-") [\(error.requestId ?? "-")]")
+}
+```
+
+Read it from your `onEvent` handler when you receive `.error`. With `enableLogging`, the SDK also prints it. Quote the `code`, `requestId` and approximate time when you contact Paypercut support. Card and wallet tokenization failures are also recorded on our side.
 
 ---
 

@@ -153,10 +153,9 @@ extension Paypercut {
     /// whose 3-D Secure version the app can't run gets its own message, since retrying won't help.
     func reportThreeDSSessionStartFailure(_ failure: ThreeDSSessionStartFailure) async -> PaypercutError {
         await recordThreeDSSessionStartFailure(failure)
-        let key = failure.unsupportedMessageVersion == nil ? "ppc.error.threeds" : "ppc.error.threedsVersionUnsupported"
         return .api(
             code: "threeds_unavailable",
-            serverMessage: Localization.string(key, locale: config.locale),
+            serverMessage: Localization.string(failure.messageKey, locale: config.locale),
             httpStatus: 0
         )
     }

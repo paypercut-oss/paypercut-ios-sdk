@@ -39,11 +39,13 @@ final class ThreeDSSessionStartFailureDetailTests: XCTestCase {
 final class ThreeDSSessionStartFailureFlowTests: XCTestCase {
     private var captured: [URLRequest] = []
     private var errors: [(code: String?, message: String)] = []
+    private var checkout: Paypercut?
 
     override func tearDown() {
         StubURLProtocol.handler = nil
         captured = []
         errors = []
+        checkout = nil
         super.tearDown()
     }
 
@@ -58,6 +60,7 @@ final class ThreeDSSessionStartFailureFlowTests: XCTestCase {
             default: return (200, TestJSON.confirmationSession)
             }
         }
+        self.checkout = checkout
         let failure = ThreeDSSessionStartFailure(underlying: StubEngineError(description: engineError))
         let vm = PaymentSheetViewModel(
             checkout: checkout,
@@ -96,6 +99,11 @@ final class ThreeDSSessionStartFailureFlowTests: XCTestCase {
         XCTAssertEqual(errors.last?.code, "threeds_unavailable")
         XCTAssertEqual(errors.last?.message, expected)
         XCTAssertFalse(captured.contains { $0.url?.path == "/v1/payment_methods" }, "no payment method without 3-D Secure")
+        XCTAssertEqual(checkout?.lastError?.stage, .threeDS)
+        XCTAssertEqual(checkout?.lastError?.stage.rawValue, "three_ds")
+        XCTAssertEqual(checkout?.lastError?.code, "threeds_unavailable")
+        XCTAssertEqual(checkout?.lastError?.message, expected)
+        XCTAssertTrue(checkout?.lastError?.detail?.contains("version 2.1.0") ?? false, checkout?.lastError?.detail ?? "nil")
     }
 
     func testUnsupportedVersionProceedsWithoutThreeDSWhenAllowed() async throws {
@@ -116,6 +124,7 @@ final class ThreeDSSessionStartFailureFlowTests: XCTestCase {
         XCTAssertEqual(data["provider_error_code"] as? String, "sessionCreationError(timeout)")
         XCTAssertEqual(errors.last?.code, "threeds_unavailable")
         XCTAssertEqual(vm.inlineError, Localization.string("ppc.error.threeds", locale: nil), "other start failures keep the general message")
+        XCTAssertEqual(checkout?.lastError?.detail, "sessionCreationError(timeout)")
         XCTAssertFalse(captured.contains { $0.url?.path == "/v1/payment_methods" }, "only an unsupported version proceeds")
     }
 }

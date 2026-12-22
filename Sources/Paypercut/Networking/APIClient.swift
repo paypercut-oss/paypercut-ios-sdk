@@ -8,12 +8,14 @@ struct APIClient {
     let account: String?
     let enableLogging: Bool
     private let session: URLSession
+    private let requestIds: RequestIdTracker?
 
-    init(baseURL: URL, account: String? = nil, enableLogging: Bool = false, session: URLSession = .shared) {
+    init(baseURL: URL, account: String? = nil, enableLogging: Bool = false, session: URLSession = .shared, requestIds: RequestIdTracker? = nil) {
         self.baseURL = baseURL
         self.account = account
         self.enableLogging = enableLogging
         self.session = session
+        self.requestIds = requestIds
     }
 
     private static let decoder: JSONDecoder = {
@@ -87,6 +89,7 @@ struct APIClient {
         log("← \(http.statusCode) \(url.lastPathComponent)")
 
         guard (200..<300).contains(http.statusCode) else {
+            requestIds?.recordFailure(http)
             throw Self.apiError(from: data, status: http.statusCode)
         }
 
