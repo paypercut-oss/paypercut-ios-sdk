@@ -23,6 +23,7 @@
 "ppc.footerPrivacy" = "Polityka Prywatności";
 "ppc.error.authenticationFailed" = "Twój bank nie zdołał zweryfikować tej karty. Spróbuj ponownie lub użyj innej karty.";
 "ppc.error.threeds" = "Usługa weryfikacji bankowej jest chwilowo niedostępna. Spróbuj ponownie lub skorzystaj z innej metody płatności.";
+"ppc.error.threedsVersionUnsupported" = "Tej karty nie można zweryfikować w aplikacji. Użyj innej karty.";
 "ppc.error.paymentUnavailable" = "Dane dotyczące płatności są chwilowo niedostępne. Proszę spróbować ponownie za chwilę.";
 "ppc.book" = "Zarezerwuj";
 "ppc.donate" = "Wesprzyj";

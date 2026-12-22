@@ -23,6 +23,7 @@
 "ppc.footerPrivacy" = "Zásady ochrany osobních údajů";
 "ppc.error.authenticationFailed" = "Your bank could not verify this card. Please try again or use another card.";
 "ppc.error.threeds" = "Bank verification is temporarily unavailable. Please try again or use another payment method.";
+"ppc.error.threedsVersionUnsupported" = "Tuto kartu nelze v aplikaci ověřit. Použijte prosím jinou kartu.";
 "ppc.error.paymentUnavailable" = "Payment details are temporarily unavailable. Please try again in a moment.";
 "ppc.book" = "Kniha";
 "ppc.donate" = "Darujte";

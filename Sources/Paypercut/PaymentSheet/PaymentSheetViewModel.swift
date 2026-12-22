@@ -236,8 +236,19 @@ public final class PaymentSheetViewModel: ObservableObject {
                         requestChallenge: false
                     )
                 } catch let failure as ThreeDSSessionStartFailure {
-                    fail(await checkout.reportThreeDSSessionStartFailure(failure), stage: .threeDS, detail: failure.detail)
-                    return
+                    guard failure.unsupportedMessageVersion != nil, checkout.config.proceedOnThreeDSUnavailable else {
+                        fail(
+                            await checkout.reportThreeDSSessionStartFailure(failure),
+                            stage: .threeDS,
+                            detail: failure.reportDetail,
+                            messageKey: failure.messageKey
+                        )
+                        return
+                    }
+                    // The card's 3-D Secure version can't run in the app: with
+                    // `proceedOnThreeDSUnavailable`, continue without it, as for an `unavailable` result.
+                    await checkout.recordThreeDSSessionStartFailure(failure)
+                    auth = ThreeDSAuthentication(outcome: .authenticated(nil))
                 }
                 switch auth.outcome {
                 case let .failed(reason):
@@ -386,21 +397,22 @@ public final class PaymentSheetViewModel: ObservableObject {
         onEvent(.processing)
     }
 
-    private func fail(_ error: Error, stage: PaypercutErrorDetails.Stage, detail: String? = nil) {
-        let message = report(error, stage: stage, detail: detail)
+    private func fail(_ error: Error, stage: PaypercutErrorDetails.Stage, detail: String? = nil, messageKey: String? = nil) {
+        let message = report(error, stage: stage, detail: detail, messageKey: messageKey)
         inlineError = message
         onEvent(.error(code: Self.apiCode(error), message: message))
     }
 
     /// Builds the buyer's message for `error`, records it with its technical detail on
     /// `Paypercut.lastError`, and returns the message.
-    private func report(_ error: Error, stage: PaypercutErrorDetails.Stage, detail: String? = nil) -> String {
+    /// `messageKey` replaces the code's preset when one stage-specific message applies.
+    private func report(_ error: Error, stage: PaypercutErrorDetails.Stage, detail: String? = nil, messageKey: String? = nil) -> String {
         let requestId: String? = if case let .api(_, _, status)? = error as? PaypercutError, status > 0 {
             checkout.requestIds.take()
         } else {
             nil
         }
-        let message = messageFor(error, requestId: requestId)
+        let message = messageKey.map(localized) ?? messageFor(error, requestId: requestId)
         let details = PaypercutErrorDetails(
             code: Self.apiCode(error),
             message: message,

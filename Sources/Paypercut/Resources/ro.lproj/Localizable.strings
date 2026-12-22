@@ -23,6 +23,7 @@
 "ppc.footerPrivacy" = "Politica de confidențialitate";
 "ppc.error.authenticationFailed" = "Cardul nu a putut fi verificat de banca emitentă. Te rugăm să încerci din nou sau să folosești un alt card.";
 "ppc.error.threeds" = "Serviciul de verificare prin bancă este momentan indisponibil. Te rugăm să încerci din nou sau să folosești o altă metodă de plată.";
+"ppc.error.threedsVersionUnsupported" = "Acest card nu poate fi verificat în aplicație. Te rugăm să folosești alt card.";
 "ppc.error.paymentUnavailable" = "Detaliile plății sunt momentan indisponibile. Te rugăm să încerci din nou peste câteva momente.";
 "ppc.book" = "Rezervă";
 "ppc.donate" = "Donează";
