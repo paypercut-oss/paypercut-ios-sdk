@@ -12,6 +12,19 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
 
 ## [Unreleased]
 
+### Added
+- `Paypercut.lastError`: the most recent error the sheet showed, with its code, technical detail,
+  API request id and stage (`stage.rawValue` is snake_case, e.g. `session_load`), for your logs.
+
+### Changed
+- When an error has no translated message, the buyer sees the generic message with a reference line
+  (`Ref: <code> · <request id>`) instead of the API's own text. Codes with a translated message
+  (for example `card_declined`) always show it.
+- 3-D Secure failures show the translated message only.
+
+### Fixed
+- Apple Pay tokenization failures are now recorded, like card failures.
+
 ## [2.0.4] - 2026-12-21
 
 ### Fixed

@@ -86,7 +86,7 @@ public final class PaymentSheetViewModel: ObservableObject {
             state = .ready(session, elements)
             onEvent(.loaded)
         } catch {
-            let message = messageFor(error, fallbackKey: "ppc.error.generic")
+            let message = report(error, stage: .sessionLoad)
             state = .failed(message)
             onEvent(.error(code: Self.apiCode(error), message: message))
         }
@@ -191,7 +191,7 @@ public final class PaymentSheetViewModel: ObservableObject {
         do {
             try await createConfirmationSession(wallet: nil)
         } catch {
-            fail(error)
+            fail(error, stage: .confirmationSession)
             return
         }
         do {
@@ -204,9 +204,9 @@ public final class PaymentSheetViewModel: ObservableObject {
                 // decline) keeps its own code + buyer-safe message; a raw vault/transport failure is
                 // tagged generically as tokenization_failed so we never leak internals.
                 if case .api? = error as? PaypercutError {
-                    fail(error)
+                    fail(error, stage: .tokenization)
                 } else {
-                    fail(PaypercutError.api(code: "tokenization_failed", serverMessage: "", httpStatus: 0))
+                    fail(PaypercutError.api(code: "tokenization_failed", serverMessage: "", httpStatus: 0), stage: .tokenization, detail: String(describing: error))
                 }
                 return
             }
@@ -236,12 +236,12 @@ public final class PaymentSheetViewModel: ObservableObject {
                         requestChallenge: false
                     )
                 } catch let failure as ThreeDSSessionStartFailure {
-                    fail(await checkout.reportThreeDSSessionStartFailure(failure))
+                    fail(await checkout.reportThreeDSSessionStartFailure(failure), stage: .threeDS, detail: failure.detail)
                     return
                 }
                 switch auth.outcome {
                 case let .failed(reason):
-                    fail(PaypercutError.api(code: "threeds_authentication_failed", serverMessage: reason, httpStatus: 0))
+                    fail(PaypercutError.api(code: "threeds_authentication_failed", serverMessage: "", httpStatus: 0), stage: .threeDS, detail: reason)
                     return
                 case .authenticated:
                     // Poll the 3DS session until it settles on the server-verified outcome.
@@ -252,7 +252,7 @@ public final class PaymentSheetViewModel: ObservableObject {
             }
             try await produce(tokenized, email: email, name: name, saveForFutureUse: save, billing: billing, confirmationSessionId: checkout.lastConfirmationSessionId)
         } catch {
-            fail(error)
+            fail(error, stage: .paymentMethodCreate)
         }
     }
 
@@ -276,14 +276,14 @@ public final class PaymentSheetViewModel: ObservableObject {
                     livemode: livemode
                 )
             } catch {
-                await recordTokenizationFailed(wallet: "apple_pay", error: error)
-                fail(PaypercutError.api(code: "tokenization_failed", serverMessage: "", httpStatus: 0))
+                reportWalletTokenizationFailed(wallet: "apple_pay", error: error)
+                fail(PaypercutError.api(code: "tokenization_failed", serverMessage: "", httpStatus: 0), stage: .wallet, detail: String(describing: error))
                 return false
             }
             try await produce(tokenized, email: email, name: name, billing: billing)
             return true
         } catch {
-            fail(error)
+            fail(error, stage: .paymentMethodCreate)
             return false
         }
     }
@@ -344,6 +344,21 @@ public final class PaymentSheetViewModel: ObservableObject {
         }
     }
 
+    /// Records a wallet tokenization failure. A wallet payment has no confirmation session yet, so one
+    /// is created for the report. Best-effort and off the payment path.
+    private func reportWalletTokenizationFailed(wallet: String, error: Error) {
+        let api = checkout.confirmationSessionAPI()
+        let config = checkout.config
+        let errorMessage = String(describing: error)
+        Task {
+            do {
+                let id = try await api.create(amount: config.amount, currency: config.currency, customer: config.requestCustomer, wallet: wallet)
+                try await api.sendTokenizationFailed(confirmationSessionId: id, wallet: wallet, errorMessage: errorMessage)
+            } catch {
+            }
+        }
+    }
+
     private func produce(_ tokenized: TokenizedCard, email: String?, name: String? = nil, threeDSProof: ThreeDSProof? = nil, saveForFutureUse: Bool = false, billing: BillingAddress? = nil, confirmationSessionId: String? = nil) async throws {
         let paymentMethodId = try await checkout.paymentMethodAPI()
             .create(tokenized.toCreatePaymentMethodRequest(email: email, name: name, threeDSProof: threeDSProof, billingAddress: billing, confirmationSessionId: confirmationSessionId))
@@ -371,37 +386,86 @@ public final class PaymentSheetViewModel: ObservableObject {
         onEvent(.processing)
     }
 
-    private func fail(_ error: Error) {
-        let message = messageFor(error, fallbackKey: "ppc.error.generic")
+    private func fail(_ error: Error, stage: PaypercutErrorDetails.Stage, detail: String? = nil) {
+        let message = report(error, stage: stage, detail: detail)
         inlineError = message
         onEvent(.error(code: Self.apiCode(error), message: message))
     }
 
-    /// Buyer-safe message: the API's own message → a code-keyed localized preset → a localized
-    /// fallback. Transport/decoding failures carry developer-only detail, so they always resolve to
-    /// the generic fallback rather than leaking internals.
-    private func messageFor(_ error: Error, fallbackKey: String) -> String {
-        if case let .api(code, serverMessage, _)? = error as? PaypercutError {
-            let trimmed = serverMessage.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty { return trimmed }
-            if let key = Self.presetKey(for: code) { return localized(key) }
+    /// Builds the buyer's message for `error`, records it with its technical detail on
+    /// `Paypercut.lastError`, and returns the message.
+    private func report(_ error: Error, stage: PaypercutErrorDetails.Stage, detail: String? = nil) -> String {
+        let requestId: String? = if case let .api(_, _, status)? = error as? PaypercutError, status > 0 {
+            checkout.requestIds.take()
+        } else {
+            nil
         }
-        return localized(fallbackKey)
+        let message = messageFor(error, requestId: requestId)
+        let details = PaypercutErrorDetails(
+            code: Self.apiCode(error),
+            message: message,
+            detail: detail ?? Self.technicalDetail(error),
+            requestId: requestId,
+            stage: stage
+        )
+        checkout.lastError = details
+        if checkout.config.enableLogging {
+            print("[Paypercut] error stage=\(stage.rawValue) code=\(details.code ?? "-") request=\(requestId ?? "-") detail=\(details.detail ?? "-")")
+        }
+        return message
+    }
+
+    /// The buyer's message: the code's localized preset, otherwise the generic message with a reference
+    /// the integrator and Paypercut support can trace. API and provider text is never shown to the
+    /// buyer.
+    func messageFor(_ error: Error, requestId: String?) -> String {
+        if let key = Self.presetKey(for: Self.apiCode(error)) { return localized(key) }
+        return localized("ppc.error.generic") + "\n" + Self.reference(for: error, requestId: requestId)
+    }
+
+    /// `Ref: <code>` (`network` for a connection failure), plus the request id when known.
+    static func reference(for error: Error, requestId: String?) -> String {
+        let code: String
+        switch error as? PaypercutError {
+        case let .api(apiCode, _, status)?:
+            code = apiCode ?? (status > 0 ? "http_\(status)" : "error")
+        case .transport?:
+            code = "network"
+        case .decoding?:
+            code = "invalid_response"
+        case nil:
+            code = "error"
+        }
+        return "Ref: " + ([code] + [requestId].compactMap { $0 }).joined(separator: " · ")
+    }
+
+    private static func technicalDetail(_ error: Error) -> String {
+        switch error as? PaypercutError {
+        case let .api(code, serverMessage, status)?:
+            return [status > 0 ? "HTTP \(status)" : nil, code, serverMessage.isEmpty ? nil : serverMessage]
+                .compactMap { $0 }.joined(separator: " ")
+        case let .transport(underlying)?:
+            return underlying
+        case let .decoding(underlying)?:
+            return underlying
+        case nil:
+            return String(describing: error)
+        }
     }
 
     private func localized(_ key: String) -> String {
         Localization.string(key, locale: checkout.config.locale)
     }
 
-    /// API error code → localized preset key. Codes without a clean preset fall through to the
-    /// generic fallback.
+    /// Error code → localized preset key. Codes without a preset fall through to the generic message
+    /// with a reference.
     private static func presetKey(for code: String?) -> String? {
         switch code {
         case "card_declined":
             return "ppc.error.cardDeclined"
         case "authentication_failed", "threeds_authentication_failed":
             return "ppc.error.authenticationFailed"
-        case "threeds_error", "threeds_canceled":
+        case "threeds_error", "threeds_canceled", "threeds_unavailable":
             return "ppc.error.threeds"
         case "session_expired":
             return "ppc.error.sessionExpired"

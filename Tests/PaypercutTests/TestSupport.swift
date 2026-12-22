@@ -14,6 +14,8 @@ extension PaypercutEnvironment {
 final class StubURLProtocol: URLProtocol {
     /// Maps a request to `(status, jsonBody)`. Tests run serially, so a single static is safe.
     nonisolated(unsafe) static var handler: ((URLRequest) -> (Int, Data))?
+    /// Extra response headers, e.g. a request id. Reset by the tests that set it.
+    nonisolated(unsafe) static var responseHeaders: [String: String] = [:]
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -26,7 +28,7 @@ final class StubURLProtocol: URLProtocol {
         let (status, data) = handler(request)
         let response = HTTPURLResponse(
             url: request.url!, statusCode: status, httpVersion: nil,
-            headerFields: ["Content-Type": "application/json"]
+            headerFields: ["Content-Type": "application/json"].merging(Self.responseHeaders) { $1 }
         )!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: data)
