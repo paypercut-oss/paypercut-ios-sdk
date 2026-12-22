@@ -1,0 +1,38 @@
+name: CI retry
+
+# Re-runs CI when its jobs were cancelled before a runner picked them up (no steps ran), up to two
+# more attempts. Runs cancelled because a newer commit superseded them are left alone.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'cancelled' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          current=$(gh api "repos/$REPO/branches/$BRANCH" --jq .commit.sha 2>/dev/null || echo "")
+          if [ "$current" != "$RUN_SHA" ]; then
+            echo "Superseded by $current; not retrying."
+            exit 0
+          fi
+          started=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" \
+            --jq '[.jobs[] | select(.conclusion == "cancelled") | (.steps | length)] | add // 0')
+          if [ "$started" != "0" ]; then
+            echo "A cancelled job had started ($started steps); not retrying."
+            exit 0
+          fi
+          echo "No runner picked up the cancelled job; re-running."
+          gh run rerun "$RUN_ID" --repo "$REPO"
