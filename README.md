@@ -272,7 +272,7 @@ paypercut.paymentSheet { result in
 }
 ```
 
-`.failed` is returned when the sheet **cannot load** (for example the session request fails), so no payment can be taken. The sheet keeps showing the message, and you decide whether to dismiss it. A payment attempt that fails while the sheet is open does **not** end the sheet: it emits an `.error` event, shows the reason inline and lets the buyer try again.
+`.failed` is returned when the sheet **cannot load** (for example the session request fails), so no payment can be taken. The sheet **finishes**, like `.created` and `.cancelled`, and shows nothing more: handle `.failed` by dismissing the sheet and showing `message` (safe for the buyer) in your own UI. A payment attempt that fails while the sheet is open does **not** end the sheet: it emits an `.error` event, shows the reason inline and lets the buyer try again.
 
 For a card / Apple Pay / saved card you get a **payment method** — your backend charges it. For **BLIK** you get the entered **code** — your backend confirms the payment with it and polls for the result. Either way, the SDK does not move money.
 
