@@ -316,7 +316,7 @@ The buyer sees a translated message for the codes that have one (for example `ca
 
 ```
 Something went wrong. Please try again.
-Ref: invalid_request · req_01MACAJHX3RYZCEWHZJV1W1GRR
+Ref: invalid_request · req_…
 ```
 
 The reference is `network` for a connection failure. API and provider error text is never shown to the buyer.
