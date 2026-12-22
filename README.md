@@ -134,7 +134,7 @@ This repository ships an agent skill, [`skills/integrate-paypercut-ios`](skills/
 | `appearance` | `Appearance` | default | Branding overrides (below) |
 | `applePayMerchantIdentifier` | `String?` | `nil` | Your Apple Pay merchant id (`merchant.…`). Omit to hide Apple Pay. See *Apple Pay setup* |
 | `enableLogging` | `Bool` | `false` | Verbose logging for development only — never enable in production |
-| `proceedOnThreeDSUnavailable` | `Bool` | `false` | When 3-D Secure comes back `unavailable`, proceed with the payment (no liability shift) instead of failing. Defaults to fail-closed |
+| `proceedOnThreeDSUnavailable` | `Bool` | `false` | When 3-D Secure comes back `unavailable`, or the card's 3-D Secure version can't run in the app (versions below 2.2.0), proceed with the payment (no liability shift) instead of failing. Defaults to fail-closed |
 
 ### Connected accounts
 
@@ -309,7 +309,7 @@ The `.error` event (and `.failed` result) carries a `code` and a buyer-safe `mes
 | `account_mismatch` | Loading the sheet, or `handleNextAction` | The payment session belongs to a different account than the `account` you configured. |
 | `tokenization_failed` | On-device tokenization | The card or wallet token couldn't be secured into the vault. |
 | `threeds_authentication_failed` | 3-D Secure (in-sheet) | The issuer declined authentication, or the buyer failed / cancelled the challenge. |
-| `threeds_unavailable` | 3-D Secure (in-sheet), or `handleNextAction` | 3-D Secure couldn't be started on this device for this card. The payment stops; the buyer can try another payment method. |
+| `threeds_unavailable` | 3-D Secure (in-sheet), or `handleNextAction` | 3-D Secure couldn't be started on this device for this card. The payment stops; the buyer can try another payment method. When the card's 3-D Secure version can't run in the app (below 2.2.0), the buyer is asked to use another card; with `proceedOnThreeDSUnavailable` the sheet continues without 3-D Secure instead. |
 | `card_declined`, `session_expired`, `payment_method_unavailable`, `wallet_not_available`, … | Starting the payment, or payment-method create | The Paypercut API rejected the call (for example an unknown `customer`); the code is the API's own error code. |
 | `nil` | Network / parsing | A transport or decode failure. |
 

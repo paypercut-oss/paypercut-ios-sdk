@@ -23,6 +23,7 @@
 "ppc.footerPrivacy" = "Integritetspolicy";
 "ppc.error.authenticationFailed" = "Your bank could not verify this card. Please try again or use another card.";
 "ppc.error.threeds" = "Bank verification is temporarily unavailable. Please try again or use another payment method.";
+"ppc.error.threedsVersionUnsupported" = "Det här kortet kan inte verifieras i appen. Använd ett annat kort.";
 "ppc.error.paymentUnavailable" = "Payment details are temporarily unavailable. Please try again in a moment.";
 "ppc.book" = "Boka";
 "ppc.donate" = "Donera";

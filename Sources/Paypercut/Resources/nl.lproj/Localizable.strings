@@ -23,6 +23,7 @@
 "ppc.footerPrivacy" = "Privacybeleid";
 "ppc.error.authenticationFailed" = "Your bank could not verify this card. Please try again or use another card.";
 "ppc.error.threeds" = "Bank verification is temporarily unavailable. Please try again or use another payment method.";
+"ppc.error.threedsVersionUnsupported" = "Deze kaart kan niet worden geverifieerd in de app. Gebruik een andere kaart.";
 "ppc.error.paymentUnavailable" = "Payment details are temporarily unavailable. Please try again in a moment.";
 "ppc.book" = "Boek";
 "ppc.donate" = "Doneren";
