@@ -149,15 +149,21 @@ public extension Paypercut {
 
 extension Paypercut {
     /// Reports a 3-D Secure session that could not be started on the current 3DS session
-    /// (best-effort) and returns the buyer-safe error to surface: code `threeds_unavailable`.
+    /// (best-effort) and returns the buyer-safe error to surface: code `threeds_unavailable`. A card
+    /// whose 3-D Secure version the app can't run gets its own message, since retrying won't help.
     func reportThreeDSSessionStartFailure(_ failure: ThreeDSSessionStartFailure) async -> PaypercutError {
-        if let threeDSSessionId = lastThreeDSSessionId {
-            try? await confirmationSessionAPI().sendThreeDSSessionStartFailed(threeDSSessionId: threeDSSessionId, failure: failure)
-        }
+        await recordThreeDSSessionStartFailure(failure)
+        let key = failure.unsupportedMessageVersion == nil ? "ppc.error.threeds" : "ppc.error.threedsVersionUnsupported"
         return .api(
             code: "threeds_unavailable",
-            serverMessage: Localization.string("ppc.error.threeds", locale: config.locale),
+            serverMessage: Localization.string(key, locale: config.locale),
             httpStatus: 0
         )
+    }
+
+    /// Records the start failure on the current 3DS session. Best-effort.
+    func recordThreeDSSessionStartFailure(_ failure: ThreeDSSessionStartFailure) async {
+        guard let threeDSSessionId = lastThreeDSSessionId else { return }
+        try? await confirmationSessionAPI().sendThreeDSSessionStartFailed(threeDSSessionId: threeDSSessionId, failure: failure)
     }
 }

@@ -31,6 +31,15 @@ struct ThreeDSSessionStartFailure: Error, Equatable {
     init(underlying error: Error) {
         self.detail = String(String(describing: error).prefix(Self.maxDetailLength))
     }
+
+    /// The 3-D Secure protocol version the card negotiated when the device's 3-D Secure engine
+    /// rejected it as unsupported (versions below 2.2.0), or `nil` for any other start failure.
+    var unsupportedMessageVersion: String? {
+        guard detail.range(of: "unsupported message version", options: .caseInsensitive) != nil,
+              let range = detail.range(of: #"\d+\.\d+\.\d+"#, options: .regularExpression)
+        else { return nil }
+        return String(detail[range])
+    }
 }
 
 /// The result of an authenticate call: the outcome plus the provider session id and

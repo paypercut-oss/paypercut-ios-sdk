@@ -12,6 +12,12 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
 
 ## [Unreleased]
 
+### Fixed
+- A card whose 3-D Secure version can't run in the app (below 2.2.0) now shows "This card can't be
+  verified in the app. Please use another card." instead of a temporary-unavailability message.
+  With `proceedOnThreeDSUnavailable`, the sheet continues without 3-D Secure, as it does for an
+  `unavailable` result.
+
 ## [2.0.4] - 2026-12-21
 
 ### Fixed

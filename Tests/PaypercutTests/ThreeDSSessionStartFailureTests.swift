@@ -19,6 +19,16 @@ final class ThreeDSSessionStartFailureDetailTests: XCTestCase {
         XCTAssertEqual(failure.detail, #"invalidInput("Unsupported message version: 2.1.0")"#)
     }
 
+    func testUnsupportedMessageVersionIsRecognised() {
+        let failure = ThreeDSSessionStartFailure(underlying: StubEngineError(description: #"invalidInput("Unsupported message version: 2.1.0")"#))
+        XCTAssertEqual(failure.unsupportedMessageVersion, "2.1.0")
+    }
+
+    func testOtherFailuresHaveNoUnsupportedVersion() {
+        XCTAssertNil(ThreeDSSessionStartFailure(underlying: StubEngineError(description: "sessionCreationError(timeout)")).unsupportedMessageVersion)
+        XCTAssertNil(ThreeDSSessionStartFailure(underlying: StubEngineError(description: "invalidInput(\"Bad directory server 2.2.0\")")).unsupportedMessageVersion)
+    }
+
     func testDetailIsBounded() {
         let failure = ThreeDSSessionStartFailure(underlying: StubEngineError(description: String(repeating: "x", count: 500)))
         XCTAssertEqual(failure.detail.count, ThreeDSSessionStartFailure.maxDetailLength)
@@ -37,8 +47,8 @@ final class ThreeDSSessionStartFailureFlowTests: XCTestCase {
         super.tearDown()
     }
 
-    private func payWithCard(engineError: String) async -> PaymentSheetViewModel {
-        let config = PaypercutConfig(publishableKey: "pk_test_1", amount: 4200, currency: "EUR", environment: .customHosts)
+    private func payWithCard(engineError: String, proceedOnThreeDSUnavailable: Bool = false) async -> PaymentSheetViewModel {
+        let config = PaypercutConfig(publishableKey: "pk_test_1", amount: 4200, currency: "EUR", environment: .customHosts, proceedOnThreeDSUnavailable: proceedOnThreeDSUnavailable)
         let checkout = StubURLProtocol.makeCheckout(config: config) { [unowned self] request in
             captured.append(request)
             switch request.url?.path ?? "" {
@@ -80,19 +90,32 @@ final class ThreeDSSessionStartFailureFlowTests: XCTestCase {
         XCTAssertEqual(data["provider_error_code"] as? String, #"invalidInput("Unsupported message version: 2.1.0")"#)
         XCTAssertNotNil(data["message"] as? String)
 
-        let expected = Localization.string("ppc.error.threeds", locale: nil)
+        let expected = Localization.string("ppc.error.threedsVersionUnsupported", locale: nil)
+        XCTAssertEqual(expected, "This card can't be verified in the app. Please use another card.")
         XCTAssertEqual(vm.inlineError, expected)
         XCTAssertEqual(errors.last?.code, "threeds_unavailable")
         XCTAssertEqual(errors.last?.message, expected)
         XCTAssertFalse(captured.contains { $0.url?.path == "/v1/payment_methods" }, "no payment method without 3-D Secure")
     }
 
+    func testUnsupportedVersionProceedsWithoutThreeDSWhenAllowed() async throws {
+        let vm = await payWithCard(engineError: #"invalidInput("Unsupported message version: 2.1.0")"#, proceedOnThreeDSUnavailable: true)
+
+        let data = try failedEventData()
+        XCTAssertEqual(data["provider_error_code"] as? String, #"invalidInput("Unsupported message version: 2.1.0")"#)
+        XCTAssertNil(vm.inlineError)
+        XCTAssertTrue(errors.isEmpty)
+        XCTAssertTrue(captured.contains { $0.url?.path == "/v1/payment_methods" }, "the payment method is created without 3-D Secure")
+    }
+
     func testOtherSessionFailuresUseTheSameReasonWithTheirOwnDetail() async throws {
-        _ = await payWithCard(engineError: "sessionCreationError(timeout)")
+        let vm = await payWithCard(engineError: "sessionCreationError(timeout)", proceedOnThreeDSUnavailable: true)
 
         let data = try failedEventData()
         XCTAssertEqual(data["reason"] as? String, "elements_three_ds_provider_session_failed")
         XCTAssertEqual(data["provider_error_code"] as? String, "sessionCreationError(timeout)")
         XCTAssertEqual(errors.last?.code, "threeds_unavailable")
+        XCTAssertEqual(vm.inlineError, Localization.string("ppc.error.threeds", locale: nil), "other start failures keep the general message")
+        XCTAssertFalse(captured.contains { $0.url?.path == "/v1/payment_methods" }, "only an unsupported version proceeds")
     }
 }

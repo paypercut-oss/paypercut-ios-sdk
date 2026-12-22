@@ -25,6 +25,7 @@
 "ppc.cardExpires" = "Expires %@/%@";
 "ppc.error.authenticationFailed" = "Your bank could not verify this card. Please try again or use another card.";
 "ppc.error.threeds" = "Bank verification is temporarily unavailable. Please try again or use another payment method.";
+"ppc.error.threedsVersionUnsupported" = "This card can't be verified in the app. Please use another card.";
 "ppc.error.paymentUnavailable" = "Payment details are temporarily unavailable. Please try again in a moment.";
 "ppc.error.generic" = "Something went wrong. Please try again.";
 "ppc.error.cardDeclined" = "Your card was declined. Please try again.";

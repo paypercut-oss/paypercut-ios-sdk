@@ -23,6 +23,7 @@
 "ppc.footerPrivacy" = "Política de Privacidad";
 "ppc.error.authenticationFailed" = "Su banco no ha podido verificar esta tarjeta. Inténtelo de nuevo o utilice otra tarjeta.";
 "ppc.error.threeds" = "La verificación bancaria no está disponible temporalmente. Inténtelo de nuevo o utilice otro método de pago.";
+"ppc.error.threedsVersionUnsupported" = "Esta tarjeta no se puede verificar en la aplicación. Utilice otra tarjeta.";
 "ppc.error.paymentUnavailable" = "Los detalles del pago no están disponibles temporalmente. Inténtelo de nuevo en unos momentos.";
 "ppc.book" = "Reservar";
 "ppc.donate" = "Donar";

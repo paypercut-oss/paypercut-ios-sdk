@@ -236,8 +236,14 @@ public final class PaymentSheetViewModel: ObservableObject {
                         requestChallenge: false
                     )
                 } catch let failure as ThreeDSSessionStartFailure {
-                    fail(await checkout.reportThreeDSSessionStartFailure(failure))
-                    return
+                    guard failure.unsupportedMessageVersion != nil, checkout.config.proceedOnThreeDSUnavailable else {
+                        fail(await checkout.reportThreeDSSessionStartFailure(failure))
+                        return
+                    }
+                    // The card's 3-D Secure version can't run in the app: with
+                    // `proceedOnThreeDSUnavailable`, continue without it, as for an `unavailable` result.
+                    await checkout.recordThreeDSSessionStartFailure(failure)
+                    auth = ThreeDSAuthentication(outcome: .authenticated(nil))
                 }
                 switch auth.outcome {
                 case let .failed(reason):
