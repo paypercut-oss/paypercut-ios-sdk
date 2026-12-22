@@ -14,6 +14,4 @@ public enum PaypercutEvent: Sendable {
     case blikCodeEntered(code: String)
     /// A recoverable or terminal error occurred. `code` is the Paypercut error code when present.
     case error(code: String?, message: String)
-    /// The checkout session expired.
-    case expired
 }

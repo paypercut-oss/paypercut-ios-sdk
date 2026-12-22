@@ -230,7 +230,7 @@ let paypercut = Paypercut(
 paypercut.paymentSheet(
     applePayMerchantIdentifier: "merchant.com.yourco.app",  // optional — overrides the init value
     onEvent: { event in
-        // .loaded | .processing | .paymentMethodCreated | .blikCodeEntered | .error | .expired
+        // .loaded | .processing | .paymentMethodCreated | .blikCodeEntered | .error
     },
     onResult: { result in
         switch result {
@@ -272,6 +272,8 @@ paypercut.paymentSheet { result in
 }
 ```
 
+`.failed` is returned when the sheet **cannot load** (for example the session request fails), so no payment can be taken. The sheet keeps showing the message, and you decide whether to dismiss it. A payment attempt that fails while the sheet is open does **not** end the sheet: it emits an `.error` event, shows the reason inline and lets the buyer try again.
+
 For a card / Apple Pay / saved card you get a **payment method** — your backend charges it. For **BLIK** you get the entered **code** — your backend confirms the payment with it and polls for the result. Either way, the SDK does not move money.
 
 When `pm.saveForFutureUse` is `true`, your backend saves the card when it confirms the payment — see [Save a card for future payments](#save-a-card-for-future-payments). Forward `pm.billingDetails` (name / email / address) as `billing_details` so the payment carries the collected address.
@@ -289,7 +291,6 @@ paypercut.paymentSheet(
         case let .paymentMethodCreated(id, type, wallet, saveForFutureUse): break
         case let .blikCodeEntered(code):                    break
         case let .error(code, message):                     break
-        case .expired:                                      break
         }
     }
 ) { result in /* … */ }

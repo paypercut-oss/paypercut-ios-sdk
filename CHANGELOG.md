@@ -12,6 +12,14 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
 
 ## [Unreleased]
 
+### Changed
+- `PaymentMethodResult.failed` is now returned when the sheet cannot load, after the `.error` event.
+  The sheet keeps showing the message; dismiss it from your result handler if you want.
+
+### Removed
+- **Breaking:** `PaypercutEvent.expired`. It was never emitted; delete any `.expired` case from your
+  `onEvent` handler. An expired session arrives as `.error` with code `session_expired`.
+
 ## [2.0.4] - 2026-12-21
 
 ### Fixed

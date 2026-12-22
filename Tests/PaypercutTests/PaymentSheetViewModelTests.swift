@@ -280,7 +280,11 @@ final class PaymentSheetViewModelTests: XCTestCase {
         let recorder = Recorder()
         let vm = makeViewModel(checkout: StubURLProtocol.makeCheckout(handler: defaultHandler(elementsStatus: 500)), recorder: recorder)
         await vm.load()
-        guard case .failed = vm.state else { return XCTFail("expected .failed, got \(vm.state)") }
+        guard case let .failed(shown) = vm.state else { return XCTFail("expected .failed, got \(vm.state)") }
+        guard case let .failed(message)? = recorder.results.last else { return XCTFail("expected a .failed result") }
+        XCTAssertEqual(message, shown)
+        XCTAssertEqual(recorder.results.count, 1)
+        guard case .error? = recorder.events.last else { return XCTFail("expected the .error event") }
     }
 
     func testUnreadableLoadResponseShowsGenericMessage() async {

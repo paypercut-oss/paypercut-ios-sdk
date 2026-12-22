@@ -89,6 +89,8 @@ public final class PaymentSheetViewModel: ObservableObject {
             let message = messageFor(error, fallbackKey: "ppc.error.generic")
             state = .failed(message)
             onEvent(.error(code: Self.apiCode(error), message: message))
+            // The sheet keeps showing the message; the host decides whether to dismiss it.
+            onResult(.failed(message: message))
         }
     }
 

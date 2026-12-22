@@ -87,6 +87,8 @@ public enum PaymentMethodResult: Sendable {
     case blik(code: String)
     /// The buyer dismissed the sheet.
     case cancelled
-    /// The flow failed. `message` is safe to show to the buyer.
+    /// The sheet could not load, so no payment can be taken. `message` is safe to show to the buyer.
+    /// Payment attempts that fail while the sheet is open do not end the sheet; they emit
+    /// `PaypercutEvent.error` and let the buyer retry.
     case failed(message: String)
 }
