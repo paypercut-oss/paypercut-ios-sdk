@@ -222,7 +222,7 @@ final class ConnectedAccountTests: XCTestCase {
     @MainActor
     private func assertAccountMismatch(account: String?, accountId: String?, file: StaticString = #filePath, line: UInt = #line) async {
         let (state, events) = await loadState(account: account, accountId: accountId)
-        let message = "The payment session belongs to a different account."
+        let message = "Something went wrong. Please try again.\nRef: account_mismatch"
         guard case let .result(.failed(shown)) = state else {
             return XCTFail("expected failed, got \(state)", file: file, line: line)
         }

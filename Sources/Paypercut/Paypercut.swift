@@ -17,6 +17,12 @@ public final class Paypercut: @unchecked Sendable {
     /// The 3-D Secure session created by the most recent `handleNextAction` retrigger.
     public internal(set) var lastThreeDSSessionId: String?
 
+    /// The most recent error the payment sheet showed the buyer, with its technical detail.
+    public internal(set) var lastError: PaypercutErrorDetails?
+
+    /// The request id of the latest failed API response, referenced in the buyer's error message.
+    let requestIds = RequestIdTracker()
+
     public convenience init(
         publishableKey: String,
         account: String? = nil,
@@ -76,12 +82,12 @@ public final class Paypercut: @unchecked Sendable {
 
     /// Paypercut API client (publishable key).
     func apiClient() -> APIClient {
-        APIClient(baseURL: config.environment.apiBaseURL, account: config.account, enableLogging: config.enableLogging, session: urlSession)
+        APIClient(baseURL: config.environment.apiBaseURL, account: config.account, enableLogging: config.enableLogging, session: urlSession, requestIds: requestIds)
     }
 
     /// Client for the 3-D Secure endpoints.
     func bffClient() -> APIClient {
-        APIClient(baseURL: config.environment.bffBaseURL, account: config.account, enableLogging: config.enableLogging, session: urlSession)
+        APIClient(baseURL: config.environment.bffBaseURL, account: config.account, enableLogging: config.enableLogging, session: urlSession, requestIds: requestIds)
     }
 
     func paymentMethodAPI() -> PaymentMethodAPI {
@@ -101,7 +107,8 @@ public final class Paypercut: @unchecked Sendable {
             account: config.account,
             customer: config.requestCustomer,
             session: urlSession,
-            enableLogging: config.enableLogging
+            enableLogging: config.enableLogging,
+            requestIds: requestIds
         )
     }
 

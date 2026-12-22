@@ -142,7 +142,7 @@ final class PaymentSheetViewModelTests: XCTestCase {
         await vm.load()
         await vm.payWithCard(email: nil)
 
-        XCTAssertEqual(vm.inlineError, "Your card was declined.")
+        XCTAssertEqual(vm.inlineError, "Your card was declined. Please try again.", "a code with a preset shows the preset, not the API text")
         XCTAssertFalse(vm.isBusy)
         guard case .ready = vm.state else { return XCTFail("should remain .ready after a payment error") }
         XCTAssertTrue(recorder.results.isEmpty, "a failed attempt must not emit a terminal result")
@@ -294,7 +294,7 @@ final class PaymentSheetViewModelTests: XCTestCase {
         let vm = makeViewModel(checkout: checkout, recorder: recorder)
         await vm.load()
         guard case let .result(.failed(message)) = vm.state else { return XCTFail("expected .failed, got \(vm.state)") }
-        XCTAssertEqual(message, "Something went wrong. Please try again.")
+        XCTAssertEqual(message, "Something went wrong. Please try again.\nRef: invalid_response")
     }
 
     // MARK: - saveForFutureUse
