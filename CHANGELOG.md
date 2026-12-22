@@ -14,7 +14,7 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
 
 ### Added
 - `Paypercut.lastError`: the most recent error the sheet showed, with its code, technical detail,
-  API request id and stage, for your logs.
+  API request id and stage (`stage.rawValue` is snake_case, e.g. `session_load`), for your logs.
 
 ### Changed
 - When an error has no translated message, the buyer sees the generic message with a reference line

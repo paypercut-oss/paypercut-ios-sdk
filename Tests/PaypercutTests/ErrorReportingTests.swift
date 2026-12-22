@@ -162,4 +162,13 @@ final class ErrorReportingTests: XCTestCase {
     private func eventRequests() -> [URLRequest] {
         captured.filter { $0.url?.path.hasSuffix("/events") == true }
     }
+
+    func testStageRawValuesAreSnakeCase() {
+        XCTAssertEqual(PaypercutErrorDetails.Stage.sessionLoad.rawValue, "session_load")
+        XCTAssertEqual(PaypercutErrorDetails.Stage.confirmationSession.rawValue, "confirmation_session")
+        XCTAssertEqual(PaypercutErrorDetails.Stage.tokenization.rawValue, "tokenization")
+        XCTAssertEqual(PaypercutErrorDetails.Stage.wallet.rawValue, "wallet")
+        XCTAssertEqual(PaypercutErrorDetails.Stage.threeDS.rawValue, "three_ds")
+        XCTAssertEqual(PaypercutErrorDetails.Stage.paymentMethodCreate.rawValue, "payment_method_create")
+    }
 }

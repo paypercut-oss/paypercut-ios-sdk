@@ -331,7 +331,7 @@ if let error = paypercut.lastError {
     // error.message    — what the buyer saw
     // error.detail     — the technical reason (never card data)
     // error.requestId  — the failed API request's id, when there is one
-    // error.stage      — .sessionLoad, .confirmationSession, .tokenization, .wallet, .threeDS, .paymentMethodCreate
+    // error.stage      — where it failed; rawValue: session_load, confirmation_session, tokenization, wallet, three_ds, payment_method_create
     logger.error("Paypercut \(error.stage.rawValue) \(error.code ?? "-"): \(error.detail ?? "-") [\(error.requestId ?? "-")]")
 }
 ```

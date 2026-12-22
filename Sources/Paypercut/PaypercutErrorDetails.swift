@@ -9,7 +9,7 @@ public struct PaypercutErrorDetails: Sendable, Equatable {
         case confirmationSession = "confirmation_session"
         case tokenization
         case wallet
-        case threeDS = "three_d_secure"
+        case threeDS = "three_ds"
         case paymentMethodCreate = "payment_method_create"
     }
 
