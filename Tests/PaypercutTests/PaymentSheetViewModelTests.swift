@@ -280,7 +280,12 @@ final class PaymentSheetViewModelTests: XCTestCase {
         let recorder = Recorder()
         let vm = makeViewModel(checkout: StubURLProtocol.makeCheckout(handler: defaultHandler(elementsStatus: 500)), recorder: recorder)
         await vm.load()
-        guard case .failed = vm.state else { return XCTFail("expected .failed, got \(vm.state)") }
+        guard case let .result(.failed(shown)) = vm.state else { return XCTFail("expected the sheet to finish with .failed, got \(vm.state)") }
+        guard case let .failed(message)? = recorder.results.last else { return XCTFail("expected a .failed result") }
+        XCTAssertEqual(message, shown)
+        XCTAssertEqual(recorder.results.count, 1)
+        guard case let .error(_, eventMessage)? = recorder.events.last else { return XCTFail("expected the .error event") }
+        XCTAssertEqual(eventMessage, message)
     }
 
     func testUnreadableLoadResponseShowsGenericMessage() async {
@@ -288,7 +293,7 @@ final class PaymentSheetViewModelTests: XCTestCase {
         let checkout = StubURLProtocol.makeCheckout { _ in (200, Data("not json".utf8)) }
         let vm = makeViewModel(checkout: checkout, recorder: recorder)
         await vm.load()
-        guard case let .failed(message) = vm.state else { return XCTFail("expected .failed, got \(vm.state)") }
+        guard case let .result(.failed(message)) = vm.state else { return XCTFail("expected .failed, got \(vm.state)") }
         XCTAssertEqual(message, "Something went wrong. Please try again.\nRef: invalid_response")
     }
 

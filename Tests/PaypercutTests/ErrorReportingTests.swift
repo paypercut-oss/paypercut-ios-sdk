@@ -112,7 +112,7 @@ final class ErrorReportingTests: XCTestCase {
         let vm = makeViewModel(checkout)
         await vm.load()
 
-        guard case let .failed(message) = vm.state else { return XCTFail("expected .failed, got \(vm.state)") }
+        guard case let .result(.failed(message)) = vm.state else { return XCTFail("expected .failed, got \(vm.state)") }
         XCTAssertEqual(message, generic + "\nRef: api_error")
         XCTAssertEqual(checkout.lastError?.stage, .sessionLoad)
     }

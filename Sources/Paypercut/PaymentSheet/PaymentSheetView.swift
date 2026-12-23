@@ -97,8 +97,6 @@ struct PaymentSheetView: View {
         switch viewModel.state {
         case .loading:
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-        case let .failed(message):
-            messageView(message)
         case .result:
             // Terminal — the host dismisses in its onResult handler.
             Color.clear
@@ -416,15 +414,6 @@ struct PaymentSheetView: View {
         // Dim + swallow input while busy; the loader itself lives on the Pay button, so the button's
         // spinner is the single progress cue.
         Color.black.opacity(0.15).ignoresSafeArea()
-    }
-
-    private func messageView(_ message: String) -> some View {
-        VStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(.secondary)
-            Text(message).multilineTextAlignment(.center).foregroundStyle(.secondary)
-        }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: - Apple Pay

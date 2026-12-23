@@ -21,6 +21,15 @@ resolve it directly from the repository (`.package(url: …, from: "MAJOR.MINOR.
   (`Ref: <code> · <request id>`) instead of the API's own text. Codes with a translated message
   (for example `card_declined`) always show it.
 - 3-D Secure failures show the translated message only.
+- `PaymentMethodResult.failed` is now returned when the sheet cannot load, after the `.error` event,
+  and the sheet finishes like `.created` and `.cancelled`. Handle `.failed` by dismissing the sheet
+  and showing its message.
+
+### Removed
+- **Breaking:** `PaypercutEvent.expired`. It was never emitted; delete any `.expired` case from your
+  `onEvent` handler. An expired session arrives as `.error` with code `session_expired`.
+- **Breaking:** `PaymentSheetState.failed`. A load failure now ends the sheet with
+  `PaymentSheetState.result(.failed(message:))`.
 
 ### Fixed
 - Apple Pay tokenization failures are now recorded, like card failures.

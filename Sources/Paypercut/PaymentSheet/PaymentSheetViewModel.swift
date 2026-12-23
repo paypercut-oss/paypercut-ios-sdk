@@ -7,8 +7,6 @@ public enum PaymentSheetState {
     case loading
     /// Ready to render — the session and elements session are available.
     case ready(CheckoutSession, ElementsSession)
-    /// The session could not be loaded; the sheet can't render.
-    case failed(String)
     /// A terminal outcome was produced.
     case result(PaymentMethodResult)
 }
@@ -87,8 +85,8 @@ public final class PaymentSheetViewModel: ObservableObject {
             onEvent(.loaded)
         } catch {
             let message = report(error, stage: .sessionLoad)
-            state = .failed(message)
             onEvent(.error(code: Self.apiCode(error), message: message))
+            finish(.failed(message: message))
         }
     }
 

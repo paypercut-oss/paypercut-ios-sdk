@@ -223,7 +223,7 @@ final class ConnectedAccountTests: XCTestCase {
     private func assertAccountMismatch(account: String?, accountId: String?, file: StaticString = #filePath, line: UInt = #line) async {
         let (state, events) = await loadState(account: account, accountId: accountId)
         let message = "Something went wrong. Please try again.\nRef: account_mismatch"
-        guard case let .failed(shown) = state else {
+        guard case let .result(.failed(shown)) = state else {
             return XCTFail("expected failed, got \(state)", file: file, line: line)
         }
         XCTAssertEqual(shown, message, file: file, line: line)
